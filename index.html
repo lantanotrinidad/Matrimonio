@@ -218,7 +218,7 @@
   html.tl-intro-on { overflow: hidden; }
   html.tl-intro-on .tl-rise { animation-play-state: paused; }
   .tl-intro {
-    position: fixed; inset: 0; z-index: 300; cursor: pointer;
+    position: fixed; inset: 0; z-index: 300;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: 24px 16px; text-align: center; font-family: var(--font-body);
     background: var(--color-bg);
@@ -254,11 +254,12 @@
     animation: tl-rise .8s cubic-bezier(.2,.7,.2,1) .15s both;
   }
   .tl-intro-title {
-    margin: 0; display: flex; flex-wrap: wrap; justify-content: center; column-gap: .26em;
-    font-family: var(--font-heading); font-size: clamp(60px, 11vw, 160px); line-height: .98; letter-spacing: -.01em;
+    margin: 0; display: flex; flex-direction: column; align-items: center; row-gap: .06em;
+    font-family: var(--font-heading); font-size: clamp(48px, 8.6vw, 128px); line-height: .98; letter-spacing: -.01em;
   }
+  .tl-intro-line { display: flex; flex-wrap: wrap; justify-content: center; column-gap: .26em; }
   .tl-intro-word { display: inline-flex; white-space: nowrap; color: var(--color-accent-700); }
-  .tl-intro-word + .tl-intro-word { color: var(--color-accent-2-700); }
+  .tl-intro-line + .tl-intro-line .tl-intro-word { color: var(--color-accent-2-700); }
   .tl-intro-ch {
     display: inline-block;
     animation:
@@ -274,14 +275,19 @@
   @keyframes tl-intro-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -.06em; } }
   .tl-intro-date {
     font-family: var(--font-heading); font-size: clamp(20px, 2.4vw, 28px); color: var(--color-accent-2-800);
-    animation: tl-rise .9s cubic-bezier(.2,.7,.2,1) 1.15s both;
+    animation: tl-rise .9s cubic-bezier(.2,.7,.2,1) 1.5s both;
   }
-  .tl-intro-hint {
-    position: absolute; left: 0; right: 0; bottom: max(28px, env(safe-area-inset-bottom));
-    font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--color-neutral-700);
-    animation: tl-fade .8s ease 2s both, tl-intro-blink 2.4s ease-in-out 2.8s infinite;
+  /* Elegir idioma: el telón no se levanta hasta que se elige uno */
+  .tl-intro-choose {
+    margin-top: 14px; display: flex; flex-direction: column; align-items: center; gap: 14px;
+    animation: tl-rise .9s cubic-bezier(.2,.7,.2,1) 1.9s both;
   }
-  @keyframes tl-intro-blink { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+  .tl-intro-ask { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--color-neutral-700); }
+  .tl-intro-langs { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .tl-intro-lang { min-width: 150px; padding: 14px 28px; font-size: 16px; }
+  .tl-intro-lang.is-it { background: var(--color-accent-2-600); }
+  .tl-intro-lang.is-it:hover { background: var(--color-accent-2-700); }
+  .tl-intro-lang.is-it:active { background: var(--color-accent-2-800); }
   .tl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .tl-confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 301; pointer-events: none; }
 
@@ -1237,16 +1243,16 @@ function tickSet() {
   };
 }
 
-/* ═══ Intro al cargar: "¡Nos casamos!" con challas y serpentinas ═══
-   Telón a pantalla completa que se levanta solo a los INTRO_MS (o al tocar,
-   hacer scroll o apretar Esc/Enter/Espacio). Las challas son un <canvas> aparte
-   que sigue cayendo sobre la página un ratito después de que sube el telón. */
-const INTRO_MS = 4600;
+/* ═══ Intro al cargar: "¡Nos casamos!" / "Ci sposiamo!" con challas y serpentinas ═══
+   Telón a pantalla completa en los dos idiomas. Se levanta cuando la persona elige
+   idioma (Esc elige el idioma por defecto); la elección pasa a la página con
+   onChoose. Las challas son un <canvas> aparte que sigue cayendo sobre la página
+   un ratito después de que sube el telón. */
 const INTRO_LIFT_MS = 900;
-const INTRO_T = {
-  es: { words: ['¡Nos', 'casamos!'], date: '25 · 09 · 2027 · Benevento', hint: 'Toca para entrar' },
-  it: { words: ['Ci', 'sposiamo!'], date: '25 · 09 · 2027 · Benevento', hint: 'Tocca per entrare' }
-};
+const INTRO_LINES = [['¡Nos', 'casamos!'], ['Ci', 'sposiamo!']];
+const INTRO_DATE = '25 · 09 · 2027 · Benevento';
+const INTRO_ASK = 'Elige tu idioma · Scegli la lingua';
+const INTRO_LANGS = [{ code: 'es', label: 'Español' }, { code: 'it', label: 'Italiano' }];
 
 function introShade(color, f) {
   const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color);
@@ -1265,20 +1271,28 @@ class Intro extends React.Component {
     this.canvasRef = React.createRef();
     this.curtainRef = React.createRef();
     this.calm =typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.leave = () => {
+    this.choose = (lang) => {
       if (this.state.phase !== 'show') return;
+      if (this.props.onChoose) this.props.onChoose(lang);
       document.documentElement.classList.remove('tl-intro-on');
       this.setState({ phase: 'leave' });
+      // Un último disparo de challas para celebrar la entrada.
+      if (this.ctx) {
+        this.cannon(0, 0.7); this.cannon(1, 0.7);
+        this.quietAt = Math.max(this.quietAt, performance.now() + 400);
+        if (!this.raf) { this.last = 0; this.raf = requestAnimationFrame(this.frame); }
+      }
       this.later(() => {
         const now = performance.now();
-        this.fadeAt = Math.max(now + 2200, this.t0 + 4400);
+        this.fadeAt = Math.max(now + 2000, this.t0 + 4400);
         this.setState({ phase: this.calm ? 'done' : 'confetti' });
       }, INTRO_LIFT_MS);
     };
+    this.pick = INTRO_LANGS.map((l) => () => this.choose(l.code));
     this.onKey = (e) => {
-      if (this.state.phase !== 'show' || !['Escape', 'Enter', ' '].includes(e.key)) return;
+      if (this.state.phase !== 'show' || e.key !== 'Escape') return;
       e.preventDefault();
-      this.leave();
+      this.choose(this.props.lang || 'es');
     };
     this.onResize = () => this.place();
     this.frame = (now) => this.step(now);
@@ -1291,14 +1305,11 @@ class Intro extends React.Component {
   componentDidMount() {
     this.t0 = performance.now();
     window.addEventListener('keydown', this.onKey);
-    window.addEventListener('wheel', this.leave, { passive: true });
-    window.addEventListener('touchmove', this.leave, { passive: true });
     window.addEventListener('resize', this.onResize);
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', this.onResize);
       window.visualViewport.addEventListener('scroll', this.onResize);
     }
-    this.later(this.leave, INTRO_MS);
     const canvas = this.canvasRef.current;
     if (!this.calm && canvas && canvas.getContext) this.ctx = canvas.getContext('2d');
     this.place();
@@ -1323,8 +1334,6 @@ class Intro extends React.Component {
     this.timers.forEach(clearTimeout);
     cancelAnimationFrame(this.raf);
     window.removeEventListener('keydown', this.onKey);
-    window.removeEventListener('wheel', this.leave);
-    window.removeEventListener('touchmove', this.leave);
     window.removeEventListener('resize', this.onResize);
     if (window.visualViewport) {
       window.visualViewport.removeEventListener('resize', this.onResize);
@@ -1334,11 +1343,7 @@ class Intro extends React.Component {
   }
 
   componentDidUpdate(_, prev) {
-    if (prev.phase === 'show' && this.state.phase !== 'show') {
-      window.removeEventListener('keydown', this.onKey);
-      window.removeEventListener('wheel', this.leave);
-      window.removeEventListener('touchmove', this.leave);
-    }
+    if (prev.phase === 'show' && this.state.phase !== 'show') window.removeEventListener('keydown', this.onKey);
   }
 
   /* En el celular la página mide 1180px de ancho, así que el "viewport" de los
@@ -1448,6 +1453,8 @@ class Intro extends React.Component {
     this.parts.length = keep;
     const over = this.state.phase === 'confetti' && (alpha <= 0 || (!keep && now > this.quietAt));
     if (over) { this.setState({ phase: 'done' }); return; }
+    // Mientras se espera la elección de idioma y ya no quedan challas, no seguir dibujando.
+    if (this.state.phase === 'show' && !keep && now > this.quietAt) { this.raf = 0; return; }
     this.raf = requestAnimationFrame(this.frame);
   }
 
@@ -1455,21 +1462,29 @@ class Intro extends React.Component {
     const phase = this.state.phase;
     if (phase === 'done') return null;
     const h = React.createElement;
-    const t = INTRO_T[this.props.lang] || INTRO_T.es;
     let i = 0;
-    const words = t.words.map((w, wi) => h('span', { key: wi, className: 'tl-intro-word', 'aria-hidden': true },
-      Array.from(w).map((ch, ci) => h('span', { key: ci, className: 'tl-intro-ch', style: { '--i': i++ } }, ch))));
+    const lines = INTRO_LINES.map((line, li) => h('span', { key: li, className: 'tl-intro-line', 'aria-hidden': true },
+      line.map((w, wi) => h('span', { key: wi, className: 'tl-intro-word' },
+        Array.from(w).map((ch, ci) => h('span', { key: ci, className: 'tl-intro-ch', style: { '--i': i++ } }, ch))))));
     const curtain = phase === 'show' || phase === 'leave'
-      ? h('div', { key: 'curtain', ref: this.curtainRef, className: 'tl-intro' + (phase === 'leave' ? ' is-leaving' : ''), onClick: this.leave },
+      ? h('div', { key: 'curtain', ref: this.curtainRef, className: 'tl-intro' + (phase === 'leave' ? ' is-leaving' : ''),
+          role: 'dialog', 'aria-modal': true, 'aria-label': INTRO_LINES.map((l) => l.join(' ')).join(' / ') },
           h('div', { className: 'tl-intro-blobs', 'aria-hidden': true }),
           h('div', { className: 'tl-intro-inner' },
             h('svg', { className: 'tl-intro-rings', width: 92, height: 54, viewBox: '0 0 92 54', 'aria-hidden': true },
               h('circle', { cx: 33, cy: 27, r: 20 }),
               h('circle', { cx: 59, cy: 27, r: 20 })),
             h('span', { className: 'tl-intro-names' }, 'Trini & Luciano'),
-            h('p', { className: 'tl-intro-title' }, h('span', { className: 'tl-sr' }, t.words.join(' ')), words),
-            h('span', { className: 'tl-intro-date' }, t.date)),
-          h('span', { className: 'tl-intro-hint' }, t.hint))
+            h('p', { className: 'tl-intro-title' },
+              INTRO_LINES.map((l, li) => h('span', { key: 'sr' + li, className: 'tl-sr', lang: li ? 'it' : 'es' }, l.join(' '))), lines),
+            h('span', { className: 'tl-intro-date' }, INTRO_DATE),
+            h('div', { className: 'tl-intro-choose' },
+              h('span', { className: 'tl-intro-ask', id: 'tl-intro-ask' }, INTRO_ASK),
+              h('div', { className: 'tl-intro-langs', role: 'group', 'aria-labelledby': 'tl-intro-ask' },
+                INTRO_LANGS.map((l, li) => h('button', {
+                  key: l.code, type: 'button', lang: l.code, onClick: this.pick[li],
+                  className: 'btn btn-primary tl-intro-lang is-' + l.code
+                }, l.label))))))
       : null;
     return h(React.Fragment, null, curtain,
       this.calm ? null : h('canvas', { key: 'confetti', ref: this.canvasRef, className: 'tl-confetti', 'aria-hidden': true }));
@@ -1486,7 +1501,7 @@ class Component extends DCLogic {
     super(props);
     this.tickA = tickSet();
     this.tickB = tickSet();
-    this.intro = React.createElement(Intro, { lang: props.defaultLang || 'es' });
+    this.intro = React.createElement(Intro, { lang: props.defaultLang || 'es', onChoose: (lang) => this.setState({ lang }) });
     this.navCache = {};
     this.toggle = () => this.setState((s) => ({
       lang: (s.lang ?? (this.props.defaultLang || 'es')) === 'es' ? 'it' : 'es'
