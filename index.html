@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="_ds/organic-df290a31-efde-4175-a729-6e190394641b/styles.css">
+<style>
+  body { margin: 0; background: var(--color-neutral-100); }
+  a { color: var(--color-accent); text-decoration: none; text-underline-offset: 3px; }
+  a:hover { color: var(--color-accent-700); text-decoration: underline; }
+  html { scroll-behavior: smooth; }
+  [id] { scroll-margin-top: 96px; }
+
+  /* ═══ Makeover: ambiente, fotos que flotan y movimiento suave ═══ */
+  :root {
+    --tl-ink: var(--color-accent-900);
+    --tl-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 18' preserveAspectRatio='none'%3E%3Cpath d='M0 18V9C27 0 53 0 80 9S133 18 160 9V18Z'/%3E%3C/svg%3E");
+  }
+
+  /* Fondo cálido con manchas de color que se mueven lento */
+  html[data-dc-canvas] { background: var(--color-neutral-200); }
+  html[data-dc-canvas] body { background: transparent; }
+  body::before {
+    content: ""; position: fixed; inset: -14vmax; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(circle at 14% 22%, color-mix(in srgb, var(--color-accent-300) 65%, transparent) 0, transparent 30vmax),
+      radial-gradient(circle at 86% 30%, color-mix(in srgb, var(--color-accent-2-300) 75%, transparent) 0, transparent 28vmax),
+      radial-gradient(circle at 60% 96%, var(--color-accent-200) 0, transparent 34vmax);
+    animation: tl-drift 40s ease-in-out infinite alternate;
+  }
+  @keyframes tl-drift {
+    from { translate: 0 0; rotate: 0deg; }
+    to { translate: 4vmax -3vmax; rotate: 8deg; }
+  }
+
+  .tl-card {
+    box-shadow:
+      0 2px 6px color-mix(in srgb, var(--tl-ink) 8%, transparent),
+      0 40px 90px -30px color-mix(in srgb, var(--tl-ink) 40%, transparent) !important;
+  }
+
+  /* Barra de navegación translúcida y subrayado animado */
+  .tl-nav {
+    background: color-mix(in srgb, var(--color-bg) 80%, transparent) !important;
+    -webkit-backdrop-filter: saturate(1.3) blur(14px);
+    backdrop-filter: saturate(1.3) blur(14px);
+  }
+  .tl-navlink { position: relative; }
+  .tl-navlink::after {
+    content: ""; position: absolute; left: 2px; right: 2px; bottom: 0; height: 2px; border-radius: 2px;
+    background: var(--color-accent-500); transform: scaleX(0); transform-origin: left center;
+    transition: transform .35s cubic-bezier(.2,.7,.2,1);
+  }
+  .tl-navlink:hover::after { transform: scaleX(1); }
+
+  .tl-kicker { display: inline-flex; align-items: center; gap: 12px; }
+  .tl-kicker::before { content: ""; width: 26px; height: 2px; border-radius: 2px; background: currentColor; opacity: .7; }
+  .tl-amp { color: var(--color-accent); }
+
+  .tl-dropcap::first-letter {
+    float: left; font-family: var(--font-heading); font-size: 68px; line-height: .82;
+    padding: 8px 12px 0 0; color: var(--color-accent-600);
+  }
+
+  /* Botones con un poco de vida */
+  .btn { transition: background-color .2s ease, transform .25s ease, box-shadow .25s ease; }
+  .btn-primary:hover, .btn-secondary:hover { transform: translateY(-2px); }
+  .btn-primary:hover { box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--color-accent-700) 75%, transparent); }
+
+  /* Entrada del inicio */
+  @keyframes tl-rise {
+    from { opacity: 0; translate: 0 28px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  .tl-rise { animation: tl-rise 1s cubic-bezier(.2,.7,.2,1) both; }
+  .tl-d1 { animation-delay: .1s; }
+  .tl-d2 { animation-delay: .22s; }
+  .tl-d3 { animation-delay: .34s; }
+  .tl-d4 { animation-delay: .46s; }
+
+  /* Fotos que flotan */
+  @keyframes tl-float {
+    0%, 100% { translate: 0 0; rotate: var(--tl-r0, -.6deg); }
+    50% { translate: 0 var(--tl-lift, -14px); rotate: var(--tl-r1, .6deg); }
+  }
+  @keyframes tl-ground {
+    0%, 100% { scale: 1; opacity: .85; }
+    50% { scale: .8; opacity: .45; }
+  }
+  .tl-float { animation: tl-float 7s ease-in-out infinite; }
+  .tl-ground {
+    position: absolute; left: 14%; right: 6%; bottom: -34px; height: 26px; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--tl-ink) 34%, transparent), transparent);
+    animation: tl-ground 7s ease-in-out infinite;
+  }
+  .tl-f2 { animation-duration: 8.5s; animation-delay: -3s; --tl-r0: 1.6deg; --tl-r1: .4deg; }
+  .tl-f3 { animation-duration: 9.5s; animation-delay: -6s; --tl-r0: -1.8deg; --tl-r1: -.4deg; }
+  .tl-photo {
+    box-shadow: 0 30px 50px -28px color-mix(in srgb, var(--tl-ink) 62%, transparent);
+    transition: filter .8s ease;
+  }
+  .tl-photo:hover { filter: saturate(.95) contrast(.97) brightness(1.04); }
+  .tl-photo img { transition: scale 1.4s cubic-bezier(.2,.7,.2,1); }
+  .tl-photo:hover img { scale: 1.04; }
+  .tl-frame { box-shadow: 0 26px 44px -26px color-mix(in srgb, var(--tl-ink) 55%, transparent); }
+
+  /* Manchas, aros y hojas decorativas */
+  @keyframes tl-blob {
+    0%, 100% { border-radius: 58% 42% 52% 48% / 46% 56% 44% 54%; translate: 0 0; rotate: 0deg; }
+    50% { border-radius: 44% 56% 46% 54% / 56% 44% 56% 44%; translate: 10px 12px; rotate: 20deg; }
+  }
+  .tl-blob { animation: tl-blob 13s ease-in-out infinite; }
+  .tl-blob-b { animation-duration: 15s; animation-direction: reverse; }
+  .tl-orb { position: absolute; border-radius: 50%; pointer-events: none; }
+  .tl-orb-ring { width: 86px; height: 86px; right: -22px; top: 4px; border: 2px solid var(--color-accent-400); animation: tl-float 9s ease-in-out -2s infinite; --tl-lift: -18px; }
+  .tl-orb-dot { width: 26px; height: 26px; left: -4px; bottom: 150px; background: var(--color-accent-500); animation: tl-float 6s ease-in-out -1s infinite; --tl-lift: -20px; }
+  @keyframes tl-leaf {
+    0%, 100% { transform: translate(0, 0) rotate(var(--tl-rot, 0deg)); }
+    50% { transform: translate(6px, -12px) rotate(calc(var(--tl-rot, 0deg) + 12deg)); }
+  }
+  .tl-leaf { position: absolute; color: var(--color-accent-2-500); pointer-events: none; animation: tl-leaf 8s ease-in-out infinite; }
+  .tl-leaf path + path { stroke: var(--color-accent-2-200); }
+  .tl-leaf-1 { left: -14px; bottom: 40px; --tl-rot: -32deg; }
+  .tl-leaf-2 { left: -30px; bottom: 78px; --tl-rot: -68deg; animation-delay: -3s; color: var(--color-accent-2-600); }
+  .tl-leaf-3 { right: 64px; top: -2px; --tl-rot: 160deg; animation-delay: -5s; }
+
+  /* Cuenta regresiva en fichas */
+  .tl-cd-row { gap: 14px !important; }
+  .tl-cd {
+    align-items: center; min-width: 108px; padding: 16px 16px 13px; border-radius: 28px;
+    background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+    box-shadow: 0 14px 28px -18px color-mix(in srgb, var(--color-accent-2-900) 55%, transparent);
+  }
+  .tl-cd > span:first-child { font-variant-numeric: tabular-nums; }
+
+  /* Bordes ondulados entre secciones de color */
+  .tl-wave-top, .tl-wave-bottom { position: relative; }
+  .tl-wave-top::before, .tl-wave-bottom::after {
+    content: ""; position: absolute; left: 0; right: 0; height: 18px; pointer-events: none; background: inherit;
+    -webkit-mask: var(--tl-wave) 0 0 / 160px 18px repeat-x;
+    mask: var(--tl-wave) 0 0 / 160px 18px repeat-x;
+  }
+  .tl-wave-top::before { top: -17px; }
+  .tl-wave-bottom::after { bottom: -17px; transform: scaleY(-1); }
+
+  /* Ilustraciones que se funden con la página */
+  .tl-pwrap {
+    overflow: hidden; view-timeline-name: --tl-pw;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 13%, #000 87%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 13%, #000 87%, transparent 100%);
+  }
+  @keyframes tl-parallax {
+    from { transform: translateY(-5%) scale(1.12); }
+    to { transform: translateY(5%) scale(1.12); }
+  }
+  @keyframes tl-reveal {
+    from { opacity: 0; translate: 0 56px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  @supports (animation-timeline: view()) {
+    .tl-parallax { animation: tl-parallax linear both; animation-timeline: --tl-pw; }
+    .tl-reveal { animation: tl-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 260px; }
+  }
+
+  /* "casa", línea de tiempo y los dos círculos que se encuentran */
+  @keyframes tl-beat { 0%, 100% { scale: 1; } 50% { scale: 1.07; } }
+  @keyframes tl-ring { from { opacity: .8; scale: 1; } to { opacity: 0; scale: 1.55; } }
+  .tl-casa { animation: tl-beat 3.2s ease-in-out infinite; }
+  .tl-casa::after {
+    content: ""; position: absolute; inset: -8px; border-radius: 50%; pointer-events: none;
+    border: 2px solid var(--color-accent-400); animation: tl-ring 3.2s ease-out infinite;
+  }
+  @keyframes tl-dot {
+    0% { box-shadow: 0 0 0 8px var(--color-bg), 0 0 0 8px color-mix(in srgb, var(--color-accent-400) 60%, transparent); }
+    70%, 100% { box-shadow: 0 0 0 8px var(--color-bg), 0 0 0 24px color-mix(in srgb, var(--color-accent-400) 0%, transparent); }
+  }
+  .tl-pulse { animation: tl-dot 2.8s ease-out infinite; }
+  .tl-day > div:nth-child(3) .tl-pulse { animation-delay: .9s; }
+  .tl-day > div:nth-child(4) .tl-pulse { animation-delay: 1.8s; }
+  @keyframes tl-meet-a { 0%, 100% { translate: 0 0; } 50% { translate: 12px 0; } }
+  @keyframes tl-meet-b { 0%, 100% { translate: 0 0; } 50% { translate: -12px 0; } }
+  .tl-meet-a { animation: tl-meet-a 5s ease-in-out infinite; }
+  .tl-meet-b { animation: tl-meet-b 5s ease-in-out infinite; }
+
+  .tl-soft { padding: 32px 32px 28px; border-radius: 32px; background: var(--color-accent-2-100); }
+  .tl-soft-b { background: var(--color-accent-100); }
+  .tl-soft .input { background: var(--color-bg); }
+
+  /* Franja de confirmación */
+  .tl-rsvp { z-index: 0; }
+  .tl-rsvp-decor { position: absolute; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; }
+  .tl-rsvp-decor span { position: absolute; border-radius: 50%; }
+  .tl-rsvp-decor span:nth-child(1) { width: 220px; height: 220px; right: 26%; top: -96px; border: 2px solid color-mix(in srgb, var(--color-accent-300) 35%, transparent); animation: tl-float 11s ease-in-out infinite; }
+  .tl-rsvp-decor span:nth-child(2) { width: 150px; height: 150px; right: -56px; bottom: -84px; background: color-mix(in srgb, var(--color-accent-600) 55%, transparent); animation: tl-float 9s ease-in-out -3s infinite; }
+  .tl-rsvp-decor span:nth-child(3) { width: 18px; height: 18px; right: 36%; bottom: 24px; background: var(--color-accent-300); opacity: .6; animation: tl-float 7s ease-in-out -1s infinite; --tl-lift: -22px; }
+  @keyframes tl-glow {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent-200) 55%, transparent); }
+    70%, 100% { box-shadow: 0 0 0 16px color-mix(in srgb, var(--color-accent-200) 0%, transparent); }
+  }
+  .tl-glow { animation: tl-glow 2.6s ease-out infinite; }
+
+  /* Ventana de confirmación */
+  @keyframes tl-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes tl-pop {
+    from { opacity: 0; translate: 0 26px; scale: .96; }
+    to { opacity: 1; translate: 0 0; scale: 1; }
+  }
+  .dialog-backdrop { animation: tl-fade .3s ease both; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .dialog { animation: tl-pop .5s cubic-bezier(.2,.8,.25,1.1) both; }
+
+  /* ═══ Intro al cargar: "¡Nos casamos!" con challas ═══ */
+  html.tl-intro-on { overflow: hidden; }
+  html.tl-intro-on .tl-rise { animation-play-state: paused; }
+  .tl-intro {
+    position: fixed; inset: 0; z-index: 300; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px 16px; text-align: center; font-family: var(--font-body);
+    background: var(--color-bg);
+  }
+  /* borde ondulado abajo, como el telón que se levanta */
+  .tl-intro::after {
+    content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 18px; pointer-events: none;
+    background: var(--color-bg); transform: scaleY(-1);
+    -webkit-mask: var(--tl-wave) 0 0 / 160px 18px repeat-x;
+    mask: var(--tl-wave) 0 0 / 160px 18px repeat-x;
+  }
+  .tl-intro.is-leaving { animation: tl-intro-lift .9s cubic-bezier(.7,0,.25,1) both; }
+  @keyframes tl-intro-lift { to { transform: translateY(calc(-100% - 24px)); } }
+  .tl-intro-blobs { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .tl-intro-blobs::before {
+    content: ""; position: absolute; inset: -14vmax;
+    background:
+      radial-gradient(circle at 18% 24%, color-mix(in srgb, var(--color-accent-300) 70%, transparent) 0, transparent 28vmax),
+      radial-gradient(circle at 84% 70%, color-mix(in srgb, var(--color-accent-2-300) 80%, transparent) 0, transparent 30vmax);
+    animation: tl-drift 14s ease-in-out infinite alternate;
+  }
+  .tl-intro-inner { position: relative; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .tl-intro-rings { overflow: visible; }
+  .tl-intro-rings circle {
+    fill: none; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 126; stroke-dashoffset: 126;
+    animation: tl-intro-draw 1s cubic-bezier(.5,0,.2,1) .1s forwards;
+  }
+  .tl-intro-rings circle:first-child { stroke: var(--color-accent-500); }
+  .tl-intro-rings circle:last-child { stroke: var(--color-accent-2-500); animation-delay: .3s; }
+  @keyframes tl-intro-draw { to { stroke-dashoffset: 0; } }
+  .tl-intro-names {
+    font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: var(--color-accent-700);
+    animation: tl-rise .8s cubic-bezier(.2,.7,.2,1) .15s both;
+  }
+  .tl-intro-title {
+    margin: 0; display: flex; flex-wrap: wrap; justify-content: center; column-gap: .26em;
+    font-family: var(--font-heading); font-size: clamp(60px, 11vw, 160px); line-height: .98; letter-spacing: -.01em;
+  }
+  .tl-intro-word { display: inline-flex; white-space: nowrap; color: var(--color-accent-700); }
+  .tl-intro-word + .tl-intro-word { color: var(--color-accent-2-700); }
+  .tl-intro-ch {
+    display: inline-block;
+    animation:
+      tl-intro-pop .75s cubic-bezier(.2,1.7,.45,1) both,
+      tl-intro-bob 2.6s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 55ms + .3s), calc(var(--i) * 90ms + 1.3s);
+  }
+  @keyframes tl-intro-pop {
+    0% { opacity: 0; transform: translateY(.55em) scale(.3) rotate(-14deg); }
+    55% { opacity: 1; }
+    100% { opacity: 1; transform: none; }
+  }
+  @keyframes tl-intro-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -.06em; } }
+  .tl-intro-date {
+    font-family: var(--font-heading); font-size: clamp(20px, 2.4vw, 28px); color: var(--color-accent-2-800);
+    animation: tl-rise .9s cubic-bezier(.2,.7,.2,1) 1.15s both;
+  }
+  .tl-intro-hint {
+    position: absolute; left: 0; right: 0; bottom: max(28px, env(safe-area-inset-bottom));
+    font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--color-neutral-700);
+    animation: tl-fade .8s ease 2s both, tl-intro-blink 2.4s ease-in-out 2.8s infinite;
+  }
+  @keyframes tl-intro-blink { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+  .tl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .tl-confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 301; pointer-events: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    body::before, [class*="tl-"], [class*="tl-"]::before, [class*="tl-"]::after, .dialog, .dialog-backdrop { animation: none !important; }
+    .tl-intro-rings circle { animation: none !important; stroke-dashoffset: 0; }
+  }
+</style>
+</helmet>
+
+<div id="inicio" style="display:flex;justify-content:center;min-width:max-content;padding:48px 56px 96px;font-family:var(--font-body)">
+  <div class="tl-card" style="overflow:hidden;overflow:clip;border-radius:32px;background:var(--color-bg);box-shadow:var(--shadow-lg);flex:0 0 1180px;width:1180px;min-width:1180px">
+
+        <div class="nav tl-nav" style="position:sticky;top:0;z-index:50;padding:18px 44px;background:var(--color-bg);border-bottom:1px solid var(--color-divider);box-shadow:var(--shadow-sm)">
+          <a class="nav-brand" href="#inicio" style="color:inherit;text-decoration:none">T &amp; L</a>
+          <sc-for list="{{ navItems }}" as="item" hint-placeholder-count="6">
+            <a class="tl-navlink" href="{{ item.href }}" style="font-size:14px;cursor:pointer;padding:6px 2px;color:var(--color-neutral-800);text-decoration:none" style-hover="color:var(--color-accent-700);text-decoration:none">{{ item.label }}</a>
+          </sc-for>
+          <button class="btn btn-ghost" onClick="{{ toggle }}" style="padding:8px 14px;font-size:13px;white-space:nowrap">{{ t.switchLabel }}</button>
+          <button class="btn btn-primary" onClick="{{ openRsvp }}" style="padding:10px 20px;white-space:nowrap">{{ t.rsvpCta }}</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1.15fr .85fr;gap:56px;padding:64px 44px 56px;align-items:center">
+          <div style="display:flex;flex-direction:column;align-items:flex-start;gap:20px">
+            <span class="tl-kicker tl-rise" style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--color-accent-700)">{{ t.kicker }}</span>
+            <h1 class="tl-rise tl-d1" style="margin:0;font-size:104px;line-height:.92;letter-spacing:-.02em">Trini<br><span class="tl-amp">&amp;</span>&nbsp;Luciano</h1>
+            <div class="tl-rise tl-d2" style="display:flex;flex-wrap:wrap;gap:10px">
+              <span class="tag tag-accent-2" style="padding:8px 16px;font-size:13px;white-space:nowrap">{{ t.dateLine }}</span>
+              <span class="tag tag-outline" style="padding:8px 16px;font-size:13px;white-space:nowrap">{{ t.place }}</span>
+            </div>
+            <p class="tl-rise tl-d3" style="max-width:44ch;font-size:17px;line-height:1.6;margin:4px 0 0;color:var(--color-neutral-800);text-wrap:pretty">{{ t.invite }}</p>
+            <div class="tl-rise tl-d4" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">
+              <button class="btn btn-primary" onClick="{{ openRsvp }}" style="padding:14px 26px;font-size:15px;white-space:nowrap">{{ t.rsvpCta }}</button>
+              <a class="btn btn-secondary" href="#el-dia" style="padding:14px 26px;font-size:15px;white-space:nowrap;text-decoration:none">{{ t.detailsCta }}</a>
+            </div>
+          </div>
+          <div class="tl-rise tl-d2" style="position:relative;padding:28px 0 0 28px">
+            <div class="tl-blob" style="position:absolute;left:0;top:0;width:230px;height:230px;border-radius:999px;background:var(--color-accent-2-300)"></div>
+            <div class="washed tl-photo tl-float" style="position:relative;aspect-ratio:3/4;border-radius:180px 180px 32px 32px;overflow:hidden">
+              <img src="assets/hero-brindis.png" alt="Trini y Luciano brindando" style="width:100%;height:100%;object-fit:cover;object-position:22% 25%;display:block">
+            </div>
+            <span class="tl-ground" aria-hidden="true"></span>
+            <span class="tl-orb tl-orb-ring" aria-hidden="true"></span>
+            <span class="tl-orb tl-orb-dot" aria-hidden="true"></span>
+            <svg class="tl-leaf tl-leaf-1" width="58" height="22" viewBox="0 0 58 22" aria-hidden="true"><path d="M2 11C15 1 41 1 56 11C41 21 15 21 2 11Z" fill="currentColor"></path><path d="M7 11H49" fill="none" stroke-width="1.4" stroke-linecap="round"></path></svg>
+            <svg class="tl-leaf tl-leaf-2" width="44" height="17" viewBox="0 0 58 22" aria-hidden="true"><path d="M2 11C15 1 41 1 56 11C41 21 15 21 2 11Z" fill="currentColor"></path><path d="M7 11H49" fill="none" stroke-width="1.4" stroke-linecap="round"></path></svg>
+            <svg class="tl-leaf tl-leaf-3" width="40" height="15" viewBox="0 0 58 22" aria-hidden="true"><path d="M2 11C15 1 41 1 56 11C41 21 15 21 2 11Z" fill="currentColor"></path><path d="M7 11H49" fill="none" stroke-width="1.4" stroke-linecap="round"></path></svg>
+          </div>
+        </div>
+
+        <sc-if value="{{ showCountdown }}" hint-placeholder-val="{{ true }}">
+          <div class="tl-wave-top tl-wave-bottom" style="display:flex;align-items:center;justify-content:space-between;gap:40px;flex-wrap:wrap;padding:34px 44px;background:var(--color-accent-2-200)">
+            <div class="tl-cd-row" style="display:flex;gap:34px">
+              <div class="tl-cd" style="display:flex;flex-direction:column"><span style="font-family:var(--font-heading);font-size:52px;line-height:1;color:var(--color-accent-2-800)">{{ tickA.d }}</span><span style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent-2-700)">{{ t.cdDays }}</span></div>
+              <div class="tl-cd" style="display:flex;flex-direction:column"><span style="font-family:var(--font-heading);font-size:52px;line-height:1;color:var(--color-accent-2-800)">{{ tickA.h }}</span><span style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent-2-700)">{{ t.cdHours }}</span></div>
+              <div class="tl-cd" style="display:flex;flex-direction:column"><span style="font-family:var(--font-heading);font-size:52px;line-height:1;color:var(--color-accent-2-800)">{{ tickA.m }}</span><span style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent-2-700)">{{ t.cdMin }}</span></div>
+              <div class="tl-cd" style="display:flex;flex-direction:column"><span style="font-family:var(--font-heading);font-size:52px;line-height:1;color:var(--color-accent-2-800)">{{ tickA.s }}</span><span style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent-2-700)">{{ t.cdSec }}</span></div>
+            </div>
+            <span style="font-family:var(--font-heading);font-size:22px;max-width:26ch;color:var(--color-accent-2-900);line-height:1.2">{{ t.cdNote }}</span>
+          </div>
+        </sc-if>
+
+        <div id="historia" style="display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:56px;padding:64px 44px;align-items:stretch">
+          <div class="tl-reveal" style="display:flex;flex-direction:column;align-items:flex-start;gap:14px">
+            <h2 style="margin:0;max-width:24ch;text-wrap:balance">{{ t.storyTitle }}</h2>
+            <p class="tl-dropcap" style="max-width:56ch;font-size:16px;line-height:1.65;margin:0;color:var(--color-neutral-800);text-wrap:pretty">{{ t.storyBody }}</p>
+            <p style="max-width:56ch;font-size:16px;line-height:1.65;margin:0;color:var(--color-neutral-800);text-wrap:pretty">{{ t.storyBody2 }}</p>
+          </div>
+          <div style="display:flex;flex-direction:column;justify-content:space-between;gap:28px">
+            <div class="washed tl-photo tl-float tl-f2" style="flex:0 0 auto;aspect-ratio:1;border-radius:999px;overflow:hidden">
+              <img src="assets/sobremesa.png" alt="Trini y Luciano en la sobremesa" style="width:100%;height:100%;object-fit:cover;object-position:50% 32%;display:block">
+            </div>
+            <div class="washed tl-photo tl-float tl-f3" style="flex:0 0 auto;aspect-ratio:4/5;border-radius:200px 200px 32px 32px;overflow:hidden">
+              <img src="assets/playa.png" alt="Trini y Luciano en la orilla del mar" style="width:100%;height:100%;object-fit:cover;object-position:18% 50%;display:block">
+            </div>
+          </div>
+        </div>
+
+        <div class="tl-pwrap" style="padding:0 0 8px">
+          <img class="tl-parallax" src="assets/masseria-ilustracion.png" alt="Ilustración de Masseria Roseto" style="display:block;width:100%;aspect-ratio:16/8;object-fit:cover;object-position:50% 82%">
+        </div>
+
+        <div style="display:grid;grid-template-columns:1.1fr .9fr;gap:44px;padding:40px 44px 64px;align-items:start">
+          <div class="tl-reveal" style="display:flex;flex-direction:column;align-items:flex-start;gap:14px">
+            <span class="tl-kicker" style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--color-accent-700)">{{ t.venueKicker }}</span>
+            <h2 style="margin:0;max-width:22ch">{{ t.venueTitle }}</h2>
+            <p style="max-width:52ch;font-size:16px;line-height:1.65;margin:0;color:var(--color-neutral-800);text-wrap:pretty">{{ t.venueBody }}</p>
+            <p style="max-width:52ch;font-size:16px;line-height:1.65;margin:0;color:var(--color-neutral-800);text-wrap:pretty">{{ t.venueBody2 }}</p>
+            <div style="display:flex;flex-direction:column;gap:10px;width:100%;margin-top:8px">
+              <sc-for list="{{ t.venueFacts }}" as="fact" hint-placeholder-count="4">
+                <div style="display:flex;gap:16px;padding-bottom:10px;border-bottom:1px solid var(--color-divider)">
+                  <span style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--color-accent-2-700);min-width:110px;padding-top:2px">{{ fact.k }}</span>
+                  <span style="font-size:15px;line-height:1.5;color:var(--color-neutral-900)">{{ fact.v }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div class="tl-reveal" style="display:flex;flex-direction:column;gap:14px;padding:34px;border-radius:32px;background:var(--color-accent-2-100)">
+            <span style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent-2-700)">{{ t.venueHowTitle }}</span>
+            <span style="font-family:var(--font-heading);font-size:26px;line-height:1.25;color:var(--color-accent-2-900)">Contrada Roseto<br>82100 Benevento (BN)</span>
+            <p style="margin:0;font-size:15px;line-height:1.6;color:var(--color-accent-2-900)">{{ t.venueMapNote }}</p>
+            <a href="https://www.masseriaroseto.it/" target="_blank" rel="noreferrer" style="font-size:15px;font-weight:600;color:var(--color-accent-800)">masseriaroseto.it</a>
+          </div>
+        </div>
+
+        <div class="tl-wave-top tl-wave-bottom" style="display:flex;flex-direction:column;gap:52px;padding:80px 44px 88px;background:var(--color-accent-100)">
+          <div class="tl-reveal" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:end">
+            <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+              <span class="tl-kicker" style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--color-accent-700)">{{ t.homeKicker }}</span>
+              <h2 style="margin:0;font-size:60px;line-height:1;letter-spacing:-.01em;text-wrap:balance">{{ t.homeTitle }}</h2>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;min-width:0;padding-bottom:4px">
+              <span style="font-family:var(--font-heading);font-size:28px;line-height:1.2;color:var(--color-accent-2-800)">{{ t.leadLuciano }}</span>
+              <span style="font-family:var(--font-heading);font-size:28px;line-height:1.2;color:var(--color-accent-800)">{{ t.leadTrini }}</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:24px">
+            <div style="position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px">
+              <div class="tl-frame tl-float tl-f2" style="position:relative;aspect-ratio:3/2;border-radius:120px 28px 28px 28px;overflow:hidden;background:var(--color-surface)">
+                <img src="assets/chillan-acuarela.jpg" alt="Acuarela de la catedral de Chillán" style="position:absolute;left:-5.5%;top:-3.8%;width:110%;height:110%;max-width:none;object-fit:cover;display:block">
+              </div>
+              <div class="tl-frame tl-float tl-f3" style="position:relative;aspect-ratio:3/2;border-radius:28px 120px 28px 28px;overflow:hidden;background:var(--color-surface)">
+                <img src="assets/pratola-serra-acuarela.jpg" alt="Acuarela de Pratola Serra, en Irpinia" style="position:absolute;left:-5%;top:-3.8%;width:110%;height:110%;max-width:none;object-fit:cover;display:block">
+              </div>
+              <span class="tl-casa" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:116px;height:116px;border-radius:999px;background:var(--color-accent-600);box-shadow:0 0 0 8px var(--color-accent-100);display:flex;align-items:center;justify-content:center;font-family:var(--font-heading);font-size:26px;line-height:1;color:var(--color-bg)">casa</span>
+            </div>
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px">
+              <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+                <span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--color-accent-800)">Trini</span>
+                <span style="font-family:var(--font-heading);font-size:36px;line-height:1.05;color:var(--color-accent-900)">Chillán</span>
+                <span style="font-size:14px;color:var(--color-accent-800)">{{ t.homeChile }}</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+                <span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--color-accent-2-800)">Luciano</span>
+                <span style="font-family:var(--font-heading);font-size:36px;line-height:1.05;color:var(--color-accent-2-900)">Pratola Serra</span>
+                <span style="font-size:14px;color:var(--color-accent-2-800)">Irpinia, Italia</span>
+              </div>
+            </div>
+          </div>
+          <div class="tl-reveal" style="display:flex;flex-direction:column;gap:52px;padding:60px 64px 64px;border-radius:48px;background:var(--color-bg);box-shadow:var(--shadow-sm)">
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:start">
+              <div style="display:flex;flex-direction:column;gap:32px;min-width:0">
+                <sc-for list="{{ t.poemA }}" as="st" hint-placeholder-count="3">
+                  <div style="display:flex;flex-direction:column">
+                    <sc-for list="{{ st.lines }}" as="ln" hint-placeholder-count="5">
+                      <span style="padding-left:1.4em;text-indent:-1.4em;font-size:18px;line-height:1.75;color:var(--color-neutral-900);text-wrap:pretty">{{ ln.text }}</span>
+                    </sc-for>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:32px;min-width:0">
+                <sc-for list="{{ t.poemB }}" as="st" hint-placeholder-count="3">
+                  <div style="display:flex;flex-direction:column">
+                    <sc-for list="{{ st.lines }}" as="ln" hint-placeholder-count="5">
+                      <span style="padding-left:1.4em;text-indent:-1.4em;font-size:18px;line-height:1.75;color:var(--color-neutral-900);text-wrap:pretty">{{ ln.text }}</span>
+                    </sc-for>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-start;gap:26px">
+              <div style="display:flex;gap:10px">
+                <span style="width:12px;height:12px;border-radius:999px;background:var(--color-accent-500)"></span>
+                <span style="width:12px;height:12px;border-radius:999px;background:var(--color-accent-2-500)"></span>
+                <span style="width:12px;height:12px;border-radius:999px;background:var(--color-neutral-400)"></span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:2px">
+                <span style="font-family:var(--font-heading);font-size:48px;line-height:1.12;color:var(--color-accent-700)">{{ t.closeHer }}</span>
+                <span style="font-family:var(--font-heading);font-size:48px;line-height:1.12;color:var(--color-accent-2-700)">{{ t.closeHim }}</span>
+                <span style="font-family:var(--font-heading);font-size:48px;line-height:1.12;color:var(--color-neutral-900)">{{ t.closeBoth }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="el-dia" style="padding:72px 44px 80px;display:flex;flex-direction:column;gap:36px">
+          <h2 style="margin:0">{{ t.dayTitle }}</h2>
+          <div class="tl-day" style="position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px">
+            <div style="position:absolute;left:24px;right:0;top:20px;height:8px;background:radial-gradient(circle,var(--color-accent-300) 0 3px,transparent 3.5px) 0 50%/16px 8px repeat-x;-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)"></div>
+            <sc-for list="{{ t.day }}" as="row" hint-placeholder-count="3">
+              <div class="tl-reveal" style="position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0">
+                <span class="tl-pulse" style="width:48px;height:48px;border-radius:999px;background:var(--color-accent-200);box-shadow:0 0 0 8px var(--color-bg);display:flex;align-items:center;justify-content:center"><span style="width:16px;height:16px;border-radius:999px;background:var(--color-accent-600)"></span></span>
+                <span style="margin-top:12px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--color-accent-700)">{{ row.time }}</span>
+                <span style="font-family:var(--font-heading);font-size:28px;line-height:1.15;color:var(--color-neutral-900)">{{ row.title }}</span>
+                <span style="max-width:32ch;font-size:15px;line-height:1.6;color:var(--color-neutral-800);text-wrap:pretty">{{ row.body }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div class="tl-pwrap" style="padding:0 0 8px">
+          <img class="tl-parallax" src="assets/arco-traiano.png" alt="Ilustración del Arco de Trajano en Benevento" style="display:block;width:100%;height:420px;object-fit:cover;object-position:50% 62%">
+        </div>
+
+        <div style="display:grid;grid-template-columns:1.1fr .9fr;gap:48px;padding:8px 44px 64px;align-items:start">
+          <div class="tl-reveal" style="display:flex;flex-direction:column;align-items:flex-start;gap:14px">
+            <span class="tl-kicker" style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--color-accent-700)">{{ t.bnKicker }}</span>
+            <h2 style="margin:0;max-width:22ch">{{ t.bnTitle }}</h2>
+            <p style="max-width:56ch;font-size:16px;line-height:1.65;margin:0;color:var(--color-neutral-800);text-wrap:pretty">{{ t.bnBody }}</p>
+            <p style="max-width:56ch;font-size:16px;line-height:1.65;margin:0;color:var(--color-neutral-800);text-wrap:pretty">{{ t.bnBody2 }}</p>
+            <p style="max-width:56ch;font-size:16px;line-height:1.65;margin:0;color:var(--color-neutral-800);text-wrap:pretty">{{ t.bnBody3 }}</p>
+            <p style="max-width:56ch;font-size:16px;line-height:1.65;margin:0;color:var(--color-neutral-800);text-wrap:pretty">{{ t.bnBody4 }}</p>
+            <p style="max-width:56ch;font-size:16px;line-height:1.65;margin:0;color:var(--color-neutral-800);text-wrap:pretty">{{ t.bnBody5 }}</p>
+            <p style="max-width:56ch;font-size:16px;line-height:1.65;margin:0;color:var(--color-neutral-800);text-wrap:pretty">{{ t.bnBody6 }}</p>
+          </div>
+          <div class="tl-reveal" style="display:flex;flex-direction:column;gap:12px;padding:32px;border-radius:32px;background:var(--color-accent-2-100)">
+            <span style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent-2-700)">{{ t.bnSeeTitle }}</span>
+            <sc-for list="{{ t.bnSee }}" as="p" hint-placeholder-count="4">
+              <div style="display:flex;flex-direction:column;gap:3px;padding-bottom:12px;border-bottom:1px solid var(--color-divider)">
+                <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+                  <span style="font-family:var(--font-heading);font-size:19px;color:var(--color-accent-2-900)">{{ p.name }}</span>
+                  <span style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent-2-700)">{{ p.when }}</span>
+                </div>
+                <span style="font-size:14px;line-height:1.55;color:var(--color-accent-2-900)">{{ p.body }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div id="viaje" class="tl-wave-top tl-wave-bottom" style="padding:64px 44px;background:var(--color-accent-100);display:flex;flex-direction:column;gap:34px">
+          <div class="tl-reveal" style="display:flex;flex-direction:column;align-items:flex-start;gap:14px">
+            <span class="tl-kicker" style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--color-accent-700)">{{ t.tvKicker }}</span>
+            <h2 style="margin:0;max-width:26ch">{{ t.tvTitle }}</h2>
+            <p style="max-width:64ch;font-size:17px;line-height:1.6;margin:0;color:var(--color-neutral-800);text-wrap:pretty">{{ t.tvLead }}</p>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:stretch">
+            <sc-for list="{{ t.tvRoutes }}" as="r" hint-placeholder-count="2">
+              <div class="tl-reveal" style="border-radius:32px;padding:34px;background:var(--color-bg);box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:12px">
+                <span class="tag tag-accent-2" style="align-self:flex-start;padding:7px 15px;font-size:12px;letter-spacing:.08em;text-transform:uppercase">{{ r.tag }}</span>
+                <span style="font-family:var(--font-heading);font-size:27px;line-height:1.2">{{ r.title }}</span>
+                <p style="margin:0;font-size:15px;line-height:1.6;color:var(--color-neutral-800);text-wrap:pretty">{{ r.body }}</p>
+                <div style="display:flex;flex-direction:column;gap:12px;margin-top:6px">
+                  <sc-for list="{{ r.steps }}" as="s" hint-placeholder-count="4">
+                    <div style="display:flex;gap:14px;align-items:flex-start">
+                      <span style="flex:0 0 30px;width:30px;height:30px;border-radius:999px;background:var(--color-accent-300);color:var(--color-accent-900);font-family:var(--font-heading);font-size:15px;display:flex;align-items:center;justify-content:center">{{ s.n }}</span>
+                      <span style="font-size:15px;line-height:1.55;color:var(--color-neutral-900);text-wrap:pretty">{{ s.text }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+                <p style="margin:auto 0 0;padding-top:14px;border-top:1px solid var(--color-divider);font-size:14px;line-height:1.55;color:var(--color-accent-800)">{{ r.extra }}</p>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:start">
+            <div style="display:flex;flex-direction:column;align-items:flex-start;gap:14px">
+              <h3 style="margin:0">{{ t.tvStayTitle }}</h3>
+              <p style="margin:0;max-width:52ch;font-size:16px;line-height:1.6;color:var(--color-neutral-800);text-wrap:pretty">{{ t.tvStayBody }}</p>
+              <div style="display:flex;flex-direction:column;gap:12px;width:100%;margin-top:4px">
+                <sc-for list="{{ t.tvStay }}" as="h" hint-placeholder-count="4">
+                  <div class="tl-reveal" style="border-radius:24px;padding:22px 26px;background:var(--color-bg);display:flex;flex-direction:column;gap:6px">
+                    <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+                      <span style="font-family:var(--font-heading);font-size:20px">{{ h.name }}</span>
+                      <span style="font-size:13px;color:var(--color-accent-2-700)">{{ h.addr }}</span>
+                    </div>
+                    <span style="font-size:15px;line-height:1.55;color:var(--color-neutral-800)">{{ h.body }}</span>
+                    <span style="font-size:14px;line-height:1.5;color:var(--color-accent-800)">{{ h.who }}</span>
+                  </div>
+                </sc-for>
+                <div style="border-radius:999px;padding:14px 24px 14px 14px;background:var(--color-accent-200);display:flex;align-items:center;gap:14px;align-self:flex-start">
+                  <span style="flex:0 0 36px;width:36px;height:36px;border-radius:999px;background:var(--color-accent-600);color:var(--color-bg);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path></svg></span>
+                  <span style="font-family:var(--font-heading);font-size:18px;line-height:1.3;color:var(--color-accent-900)">{{ t.tvStayAsk }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="tl-reveal" style="border-radius:32px;padding:32px;background:var(--color-accent-2-100);display:flex;flex-direction:column;gap:14px">
+              <span style="font-family:var(--font-heading);font-size:22px;color:var(--color-accent-2-900)">{{ t.tvChecksTitle }}</span>
+              <div style="display:flex;flex-direction:column;gap:12px">
+                <sc-for list="{{ t.tvChecks }}" as="c" hint-placeholder-count="4">
+                  <div style="display:flex;gap:12px;align-items:flex-start">
+                    <span style="flex:0 0 9px;width:9px;height:9px;border-radius:999px;background:var(--color-accent-2-500);margin-top:8px"></span>
+                    <span style="font-size:15px;line-height:1.55;color:var(--color-accent-2-900)">{{ c.text }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:24px">
+            <div class="tl-reveal" style="border-radius:32px;padding:34px;background:var(--color-accent-800);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 44px;align-items:start">
+              <div style="display:flex;flex-direction:column;gap:14px">
+                <h3 style="margin:0;color:var(--color-accent-100)">{{ t.tvShuttleTitle }}</h3>
+                <p style="margin:0;font-size:15px;line-height:1.6;color:var(--color-accent-200);text-wrap:pretty">{{ t.tvShuttleBody }}</p>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:12px;padding-top:6px">
+                <sc-for list="{{ t.tvShuttle }}" as="s" hint-placeholder-count="4">
+                  <div style="display:flex;gap:12px;align-items:flex-start">
+                    <span style="flex:0 0 9px;width:9px;height:9px;border-radius:999px;background:var(--color-accent-300);margin-top:8px"></span>
+                    <span style="font-size:15px;line-height:1.55;color:var(--color-accent-100)">{{ s.text }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <div class="tl-reveal" style="position:relative;overflow:hidden;border-radius:32px 160px 32px 32px;padding:40px;background:var(--color-bg);box-shadow:var(--shadow-sm);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px 40px;align-items:start">
+              <div style="position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:999px;background:var(--color-accent-100)"></div>
+              <div style="position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:16px">
+                <span style="width:60px;height:60px;border-radius:999px;background:var(--color-accent-200);color:var(--color-accent-700);display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"></path><circle cx="7" cy="17" r="2"></circle><path d="M9 17h6"></path><circle cx="17" cy="17" r="2"></circle></svg></span>
+                <h3 style="margin:0">{{ t.tvCarTitle }}</h3>
+                <p style="margin:0;max-width:48ch;font-size:16px;line-height:1.6;color:var(--color-neutral-800);text-wrap:pretty">{{ t.tvCarBody }}</p>
+                <div style="margin-top:6px;border-radius:28px;padding:22px 24px;background:var(--color-accent-2-100);display:flex;gap:14px;align-items:flex-start">
+                  <span style="flex:0 0 32px;width:32px;height:32px;border-radius:999px;background:var(--color-accent-2-500);color:var(--color-bg);display:flex;align-items:center;justify-content:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg></span>
+                  <p style="margin:0;font-size:14px;line-height:1.6;color:var(--color-accent-2-900);text-wrap:pretty">{{ t.tvCarNote }}</p>
+                </div>
+              </div>
+              <div style="position:relative;display:flex;flex-direction:column;gap:14px;padding-top:28px">
+                <sc-for list="{{ t.tvCar }}" as="c" hint-placeholder-count="2">
+                  <div style="border-radius:28px;padding:22px 24px 24px;background:var(--color-surface);display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 18px;align-items:start">
+                    <span style="grid-row:span 3;width:64px;height:64px;border-radius:999px;background:var(--color-accent-200);color:var(--color-accent-800);font-family:var(--font-heading);font-size:18px;letter-spacing:.02em;display:flex;align-items:center;justify-content:center">{{ c.code }}</span>
+                    <span style="font-family:var(--font-heading);font-size:20px;line-height:1.25;color:var(--color-neutral-900);padding-top:4px">{{ c.name }}</span>
+                    <span style="font-size:13px;line-height:1.5;color:var(--color-accent-700)">{{ c.where }}</span>
+                    <span style="font-size:15px;line-height:1.6;color:var(--color-neutral-800);margin-top:6px;text-wrap:pretty">{{ c.body }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div style="padding:80px 44px 72px;display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:32px 56px;align-items:center">
+          <div style="position:relative;padding:0 28px 28px 0">
+            <div class="tl-blob tl-blob-b" style="position:absolute;right:0;bottom:0;width:200px;height:200px;border-radius:999px;background:var(--color-accent-300)"></div>
+            <div class="washed tl-photo tl-float tl-f2" style="position:relative;aspect-ratio:3/4;border-radius:180px 180px 32px 32px;overflow:hidden">
+              <img src="assets/mirador.jpeg" alt="Trini y Luciano en un mirador sobre el mar" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block;transform:scale(1.45);transform-origin:51% 52%">
+            </div>
+            <span class="tl-ground tl-f2" aria-hidden="true" style="left:8%;right:22%;bottom:-6px"></span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-start;gap:28px;min-width:0">
+          <div style="display:flex;flex-direction:column;align-items:flex-start;gap:24px">
+            <div style="position:relative;width:150px;height:96px">
+              <span class="tl-meet-a" style="position:absolute;left:0;top:0;width:96px;height:96px;border-radius:999px;background:var(--color-accent-300)"></span>
+              <span class="tl-meet-b" style="position:absolute;left:54px;top:0;width:96px;height:96px;border-radius:999px;background:var(--color-accent-2-300);mix-blend-mode:multiply"></span>
+            </div>
+            <h2 style="margin:0;max-width:12ch">{{ t.dressTitle }}</h2>
+          </div>
+          <div class="tl-reveal" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch;width:100%">
+            <div style="border-radius:32px 120px 32px 32px;padding:32px 30px;background:var(--color-accent-100);display:flex;flex-direction:column;align-items:flex-start;gap:16px">
+              <span style="width:52px;height:52px;border-radius:999px;background:var(--color-accent-200);color:var(--color-accent-700);display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"></path><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"></path><path d="M16 17h4"></path><path d="M4 13h4"></path></svg></span>
+              <p style="margin:0;font-size:16px;line-height:1.6;color:var(--color-accent-900);text-wrap:pretty">{{ t.dressBody }}</p>
+            </div>
+            <div style="border-radius:32px 32px 32px 120px;padding:32px 30px;background:var(--color-accent-2-100);display:flex;flex-direction:column;align-items:flex-start;gap:16px">
+              <span style="width:52px;height:52px;border-radius:999px;background:var(--color-accent-2-200);color:var(--color-accent-2-700);display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></span>
+              <p style="margin:0;font-size:16px;line-height:1.6;color:var(--color-accent-2-900);text-wrap:pretty">{{ t.dressBody2 }}</p>
+            </div>
+          </div>
+          </div>
+        </div>
+
+        <div id="galeria" style="padding:0 44px 72px;display:flex;flex-direction:column;gap:20px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap">
+            <h2 style="margin:0">{{ t.galleryTitle }}</h2>
+            <span class="text-muted" style="font-size:14px">{{ t.galleryNote }}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:16px;height:280px">
+            <div class="tl-frame tl-float" style="border-radius:32px 140px 32px 32px;background:var(--color-accent-200);display:flex;align-items:center;justify-content:center;color:var(--color-accent-600)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg></div>
+            <div class="tl-frame tl-float tl-f2" style="border-radius:156px 156px 32px 32px;background:var(--color-accent-2-200);display:flex;align-items:center;justify-content:center;color:var(--color-accent-2-600)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg></div>
+            <div class="tl-frame tl-float tl-f3" style="border-radius:32px;background:var(--color-neutral-200);display:flex;align-items:center;justify-content:center;color:var(--color-neutral-500)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg></div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:0 44px 64px">
+          <div class="tl-soft tl-reveal" style="display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+            <h3 style="margin:0">{{ t.musicTitle }}</h3>
+            <p style="margin:0;font-size:15px;line-height:1.6;color:var(--color-neutral-800);max-width:40ch">{{ t.musicBody }}</p>
+            <form onSubmit="{{ submitSong }}" style="display:flex;gap:10px;width:100%;margin-top:4px">
+              <input name="cancion" class="input" style="flex:1" placeholder="{{ t.musicPlaceholder }}" aria-label="{{ t.musicPlaceholder }}">
+              <button type="submit" class="btn btn-secondary" disabled="{{ songSending }}" style="padding:12px 22px">{{ songCta }}</button>
+            </form>
+            <span role="status" style="font-size:14px;line-height:1.5;color:var(--color-accent-800)">{{ songNote }}</span>
+          </div>
+          <div class="tl-soft tl-soft-b tl-reveal" style="display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+            <h3 style="margin:0">{{ t.bookTitle }}</h3>
+            <p style="margin:0;font-size:15px;line-height:1.6;color:var(--color-neutral-800);max-width:40ch">{{ t.bookBody }}</p>
+            <form onSubmit="{{ submitBook }}" style="display:flex;flex-direction:column;gap:10px;width:100%;margin-top:4px">
+              <textarea name="mensaje" class="input" rows="4" style="width:100%;border-radius:var(--radius-lg);resize:vertical;font-family:inherit" placeholder="{{ t.bookPlaceholder }}" aria-label="{{ t.bookPlaceholder }}"></textarea>
+              <div style="display:flex;gap:10px;width:100%">
+                <input name="nombre" class="input" style="flex:1" placeholder="{{ t.bookNamePlaceholder }}" aria-label="{{ t.bookNamePlaceholder }}" autoComplete="name">
+                <button type="submit" class="btn btn-secondary" disabled="{{ bookSending }}" style="padding:12px 22px">{{ bookCta }}</button>
+              </div>
+            </form>
+            <span role="status" style="font-size:14px;line-height:1.5;color:var(--color-accent-800)">{{ bookNote }}</span>
+          </div>
+        </div>
+
+        <div id="regalos" class="tl-wave-top" style="padding:64px 44px;background:var(--color-accent-100);display:flex;flex-direction:column;gap:34px">
+          <div style="display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center">
+            <div class="tl-reveal" style="display:flex;flex-direction:column;gap:28px;min-width:0">
+            <div style="display:flex;flex-direction:column;align-items:flex-start;gap:14px">
+              <span class="tl-kicker" style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--color-accent-700)">{{ t.giftKicker }}</span>
+              <h2 style="margin:0;max-width:22ch">{{ t.giftTitle }}</h2>
+              <p style="max-width:54ch;font-size:17px;line-height:1.65;margin:0;color:var(--color-neutral-800);text-wrap:pretty">{{ t.giftLead }}</p>
+              <p style="max-width:54ch;font-size:16px;line-height:1.65;margin:0;color:var(--color-neutral-800);text-wrap:pretty">{{ t.giftLead2 }}</p>
+            </div>
+            <div style="position:relative;display:flex;flex-direction:column;gap:14px;padding:34px;border-radius:32px;background:var(--color-accent-2-100)">
+              <span style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent-2-700)">{{ t.giftHowTitle }}</span>
+              <p style="margin:0;font-size:15px;line-height:1.6;color:var(--color-accent-2-900)">{{ t.giftHowBody }}</p>
+              <a class="btn btn-primary" href="{{ paypalBase }}" target="_blank" rel="noreferrer" style="align-self:flex-start;width:auto;padding:13px 24px;font-size:15px;text-decoration:none;white-space:nowrap">{{ t.giftPaypalCta }}</a>
+              <div style="display:flex;flex-direction:column;gap:3px;padding-top:2px">
+                <span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--color-accent-2-700)">{{ t.giftIbanLabel }}</span>
+                <span style="font-family:ui-monospace,monospace;font-size:15px;color:var(--color-accent-2-900)">DE11 1001 1001 2555 1122 15</span>
+              </div>
+              <p style="margin:0;font-size:14px;line-height:1.55;color:var(--color-accent-2-800)">{{ t.giftHowNote }}</p>
+            </div>
+            </div>
+            <div style="position:relative;padding:28px 0 0 28px">
+              <div class="tl-blob" style="position:absolute;left:0;top:0;width:200px;height:200px;border-radius:999px;background:var(--color-accent-2-300)"></div>
+              <div class="washed tl-photo tl-float tl-f3" style="position:relative;aspect-ratio:4/5;border-radius:32px 180px 32px 32px;overflow:hidden">
+                <img src="assets/barco.jpeg" alt="Trini y Luciano en un barco frente al mar" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:70% 50%;display:block">
+              </div>
+              <span class="tl-ground tl-f3" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+            <sc-for list="{{ gifts }}" as="g" hint-placeholder-count="6">
+              <a class="tl-reveal" href="{{ g.href }}" target="_blank" rel="noreferrer" style="border-radius:28px;padding:26px 28px;background:var(--color-bg);box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:10px;color:var(--color-neutral-900);text-decoration:none;transition:box-shadow .18s ease,transform .18s ease" style-hover="box-shadow:var(--shadow-md);transform:translateY(-2px);text-decoration:none;color:var(--color-neutral-900)">
+                <span style="font-family:var(--font-heading);font-size:34px;line-height:1;color:var(--color-accent-700)">{{ g.price }}</span>
+                <span style="font-size:16px;line-height:1.5;color:var(--color-neutral-900);text-wrap:pretty">{{ g.title }}</span>
+                <span style="display:flex;align-items:center;gap:7px;margin-top:auto;padding-top:8px;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--color-accent-800)">
+                  <span style="width:8px;height:8px;border-radius:999px;background:var(--color-accent-500)"></span>{{ t.giftPay }}
+                </span>
+              </a>
+            </sc-for>
+          </div>
+
+          <p style="margin:0;max-width:72ch;font-size:15px;line-height:1.6;color:var(--color-neutral-800);text-wrap:pretty">{{ t.giftFoot }}</p>
+        </div>
+
+        <div class="tl-wave-top tl-rsvp" style="padding:52px 44px;background:var(--color-accent-800);display:flex;align-items:center;justify-content:space-between;gap:32px;flex-wrap:wrap">
+          <div class="tl-rsvp-decor" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <h2 style="margin:0;color:var(--color-accent-100)">{{ t.rsvpTitle }}</h2>
+            <span style="font-size:16px;color:var(--color-accent-200)">{{ t.rsvpBody }}</span>
+          </div>
+          <button class="btn tl-glow" onClick="{{ openRsvp }}" style="white-space:nowrap;padding:16px 32px;font-size:16px;background:var(--color-accent-200);color:var(--color-accent-900)" style-hover="background:var(--color-accent-100)">{{ t.rsvpCta }}</button>
+        </div>
+
+        <div style="padding:40px 44px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;background:var(--color-bg)">
+          <div style="display:flex;align-items:center;gap:16px">
+            <span style="flex:none;width:64px;height:64px;border-radius:999px;background:var(--color-accent-2-200);display:flex;align-items:center;justify-content:center;font-family:var(--font-heading);font-size:20px;color:var(--color-accent-2-900)">T&amp;L</span>
+            <span style="font-family:var(--font-heading);font-size:18px;white-space:nowrap">Trini &amp; Luciano · 25.09.2027</span>
+          </div>
+          <span class="text-muted" style="font-size:13px">{{ t.footer }}</span>
+        </div>
+      </div>
+
+  <sc-if value="{{ rsvpOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="dialog-backdrop" onClick="{{ closeRsvp }}" style="z-index:100;overflow:auto;font-family:var(--font-body)">
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rsvp-title" onClick="{{ stop }}" style="width:min(560px,100%);max-height:calc(100vh - 48px);overflow:auto;padding:36px 36px 32px;gap:24px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--color-accent-700)">{{ t.rsvpTitle }}</span>
+            <h2 id="rsvp-title" style="margin:0;font-size:34px;line-height:1.05">{{ dialogTitle }}</h2>
+            <sc-if value="{{ rsvpFormVisible }}" hint-placeholder-val="{{ true }}">
+              <p style="margin:0;font-size:15px;line-height:1.55;color:var(--color-neutral-800);text-wrap:pretty">{{ t.rsvpBody }}</p>
+            </sc-if>
+          </div>
+          <button type="button" class="btn btn-ghost btn-icon" onClick="{{ closeRsvp }}" aria-label="{{ r.close }}" style="flex:none;width:44px;height:44px;padding:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+        </div>
+
+        <sc-if value="{{ rsvpFormVisible }}" hint-placeholder-val="{{ true }}">
+          <form onSubmit="{{ submitRsvp }}" style="display:flex;flex-direction:column;gap:22px">
+            <div class="field">
+              <label for="rsvp-name">{{ r.nameLabel }}</label>
+              <input id="rsvp-name" name="nombre" class="input" autoComplete="name" style="min-height:44px;font-size:15px">
+            </div>
+            <div class="field">
+              <label>{{ r.attendLabel }}</label>
+              <div class="seg" style="display:flex">
+                <label class="seg-opt" style="flex:1;justify-content:center;padding:12px 16px;font-size:14px"><input type="radio" name="asiste" value="si" checked="{{ attendYes }}" onChange="{{ setAttendYes }}">{{ r.yes }}</label>
+                <label class="seg-opt" style="flex:1;justify-content:center;padding:12px 16px;font-size:14px"><input type="radio" name="asiste" value="no" checked="{{ attendNo }}" onChange="{{ setAttendNo }}">{{ r.no }}</label>
+              </div>
+            </div>
+
+            <sc-if value="{{ showDetails }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;gap:22px">
+                <div class="field">
+                  <label>{{ r.guestsLabel }}</label>
+                  <div class="seg" style="display:flex">
+                    <sc-for list="{{ guestOpts }}" as="g" hint-placeholder-count="5">
+                      <label class="seg-opt" style="flex:1;justify-content:center;padding:12px 10px;font-size:14px"><input type="radio" name="acompanantes" value="{{ g.label }}" checked="{{ g.checked }}" onChange="{{ g.onChange }}">{{ g.label }}</label>
+                    </sc-for>
+                  </div>
+                </div>
+                <sc-if value="{{ hasCompanions }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+                    <sc-for list="{{ companions }}" as="c" hint-placeholder-count="1">
+                      <div class="field">
+                        <label>{{ c.label }}</label>
+                        <input name="{{ c.name }}" class="input" aria-label="{{ c.label }}" style="min-height:44px;font-size:15px">
+                      </div>
+                    </sc-for>
+                  </div>
+                </sc-if>
+                <div class="field">
+                  <label for="rsvp-diet">{{ r.dietLabel }}</label>
+                  <input id="rsvp-diet" name="dieta" class="input" placeholder="{{ r.dietPh }}" style="min-height:44px;font-size:15px">
+                </div>
+                <div class="field">
+                  <label>{{ r.transportLabel }}</label>
+                  <div style="display:flex;gap:24px;flex-wrap:wrap">
+                    <sc-for list="{{ r.transportOpts }}" as="o" hint-placeholder-count="3">
+                      <label class="radio" style="min-height:44px;font-size:15px"><input type="radio" name="traslado" value="{{ o.value }}"><span class="dot"></span>{{ o.label }}</label>
+                    </sc-for>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>{{ r.nightsLabel }}</label>
+                  <div class="seg" style="display:flex">
+                    <sc-for list="{{ r.nights }}" as="o" hint-placeholder-count="4">
+                      <label class="seg-opt" style="flex:1;justify-content:center;padding:12px 10px;font-size:14px"><input type="checkbox" name="noches" value="{{ o.value }}">{{ o.label }}</label>
+                    </sc-for>
+                  </div>
+                  <span style="display:block;margin-top:6px;font-size:13px;color:var(--color-neutral-700)">{{ r.nightsHint }}</span>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ hasRsvpError }}" hint-placeholder-val="{{ false }}">
+              <span role="alert" style="font-size:14px;line-height:1.5;color:var(--color-accent-800)">{{ rsvpError }}</span>
+            </sc-if>
+            <div class="dialog-actions" style="margin-top:0">
+              <button type="button" class="btn btn-ghost" onClick="{{ closeRsvp }}" style="padding:13px 22px;font-size:15px">{{ r.cancel }}</button>
+              <button type="submit" class="btn btn-primary" disabled="{{ sending }}" style="padding:13px 26px;font-size:15px">{{ submitLabel }}</button>
+            </div>
+          </form>
+        </sc-if>
+
+        <sc-if value="{{ rsvpSent }}" hint-placeholder-val="{{ false }}">
+          <p style="margin:0;font-size:16px;line-height:1.6;color:var(--color-neutral-800);text-wrap:pretty">{{ thanksBody }}</p>
+          <div class="dialog-actions" style="margin-top:0">
+            <button type="button" class="btn btn-primary" onClick="{{ closeRsvp }}" style="padding:13px 26px;font-size:15px">{{ r.close }}</button>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  {{ intro }}
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;defaultLang&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;es&quot;,&quot;it&quot;],&quot;default&quot;:&quot;es&quot;,&quot;tsType&quot;:&quot;'es' | 'it'&quot;,&quot;section&quot;:&quot;Idioma&quot;},&quot;showCountdown&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Secciones&quot;},&quot;rsvpDeadline&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;1 · 08 · 2027&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Secciones&quot;},&quot;paypalUser&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;TrinidadLantano&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Regalos&quot;},&quot;rsvpEmail&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;lantanotrinidad@gmail.com&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Confirmación&quot;},&quot;sheetUrl&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;https://script.google.com/macros/s/AKfycbzaATmtUxUeQ5ciWXWg0F88OpCy9n9mJ_dXmKVWDnJOwsW_V0y1FdMJ7VSnX6rksnJM/exec&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Confirmación&quot;}}">
+const WEDDING_AT = new Date('2027-09-25T16:30:00+02:00').getTime();
+
+const DICTS = {
+  es: {
+    switchLabel: 'Italiano',
+    kicker: 'Nos casamos',
+    dateLine: 'Sábado 25 de septiembre de 2027',
+    place: 'Masseria Roseto · Contrada Roseto, Benevento',
+    invite: 'Nos encantaría tenerte con nosotros ese día. Aquí vas a encontrar todo lo que necesitas saber: los horarios, cómo llegar y dónde alojarte.',
+    rsvpCta: 'Confirmar asistencia',
+    detailsCta: 'Ver los detalles',
+    cdDays: 'días', cdHours: 'horas', cdMin: 'min', cdSec: 'seg',
+    cdNote: 'Lo que falta para vernos ahí',
+    storyTitle: 'La historia de Trini y Luciano',
+    storyBody: 'Nos conocimos en Ulm, en pleno invierno alemán de 2023, entre los muros de un edificio universitario que nos había llevado a los dos lejos de casa y donde, quién lo diría, terminamos sintiéndonos como en casa. Desde el principio hablamos de todo, de lo más serio a la lesera más grande, con una calma que ninguno de los dos conocía. Chica, la gatita, se dio cuenta antes que nosotros. Nunca dijo nada, pero se le notaba. Un día una mirada, otro día una risa, hasta que el 26 de octubre de 2023 dejamos de disimular. Y ahí, en una ciudad chica a orillas del Danubio, encontramos lo que ninguno de los dos andaba buscando.',
+    storyBody2: 'Recién partiendo el 2024 nos fuimos a vivir juntos. Chica, encantada. Purrito, no tanto. Es un gato grande que llegó de Chile con Trini, y no le hizo ninguna gracia compartir el departamento con Luciano. Pero el tiempo hace lo suyo, y los snacks también, y de a poco se le fue ablandando el corazón (y la guata). Desde entonces somos cuatro. El 2 de abril de 2026, en Florencia, nuestra ciudad favorita, nos prometimos lo que ya sabíamos. Y el 25 de septiembre de 2027 lo hacemos oficial, con ustedes de testigos.',
+    venueKicker: 'El lugar',
+    venueTitle: 'Masseria Roseto, en la campiña sannita',
+    venueBody: 'Una masseria del siglo XVIII en la Contrada Roseto, a las puertas de Benevento: era un antiguo convento y hoy está restaurada, rodeada de viñas y olivos. La cuida la familia Cotroneo, que además produce ahí su propio aceite de oliva.',
+    venueBody2: 'La tarde se reparte entre el patio y los jardines para el aperitivo, y los salones para la cena.',
+    homeKicker: 'De dónde venimos',
+    homeTitle: 'Doce mil kilómetros.',
+    homeChile: 'Ñuble, Chile',
+    poemLead: ['Luciano es de Pratola Serra.', 'Trini es de Chillán.'],
+    poemA: [
+      ['En los dos lados el invierno huele a leña,', 'los quiltros te acompañan hasta la esquina', 'y la micro pasa cuando le da la gana.', 'Allá le dicen pullman.', 'Tampoco pasa.'],
+      ['En Chillán hay un caballero que busca agua con una horqueta de avellano.', 'Camina el potrero despacito,', 'la rama se le dobla sola', 'y ahí hay que cavar.', 'En Pratola hay otro igualito, con boina,', 'y allá avellanos sobran.', 'Nunca se han visto,', 'nunca se han equivocado,', 'y a ninguno de los dos le han pedido explicaciones.'],
+      ['Las historias pasan de la abuela a la nieta', 'y en cada vuelta engordan un poco:', 'la cosecha, más grande;', 'el chancho, más gordo;', 'el bisabuelo, más valiente;', 'el terremoto, más largo.', 'Los entendidos le dicen tradición oral.', 'En el pueblo le dicen sobremesa.']
+    ],
+    poemB: [
+      ['A los dos se les cayó el mundo encima:', 'a Chillán en el treinta y nueve,', 'a Irpinia en el ochenta.', 'Se levantaron con lo que había, que era poco,', 'y con lo que no había, que era menos.', 'Por eso nadie se impresiona fácil', 'y hay velas en el cajón de la cocina.'],
+      ['La gente es lo que parece,', 'que hoy en día ya es mucho decir.', 'Tiene poco', 'y te lo pone todo en la mesa,', 'y si no te lo comes se ofende.', 'En Chillán te dicen sírvase no más.', 'En Pratola, mangia, mangia.', 'Es la misma frase en dos idiomas', 'y es una amenaza:', 'nadie se va con hambre.'],
+      ['Dicen que entre Chillán y Pratola Serra', 'hay doce mil kilómetros.', 'Será.', 'Los mapas no han almorzado en ninguna de las dos.']
+    ],
+    poemClose: ['Ella fue a Pratola.', 'Él fue a Chillán.', 'Los dos llegaron a casa.'],
+    poemCredit: 'Con permiso de Nicanor Parra, que era de por allá.',
+    venueFacts: [
+      { k: 'Dirección', v: 'Contrada Roseto, 82100 Benevento (BN), Italia' },
+      { k: 'Teléfono', v: '+39 0824 43142' },
+      { k: 'Espacios', v: 'Patio y jardines para el aperitivo · salones para la cena' },
+      { k: 'Sitio', v: 'masseriaroseto.it' }
+    ],
+    venueHowTitle: 'Cómo llegar',
+    venueMapNote: 'A las puertas de Benevento, en plena campiña sannita. Los detalles del traslado desde Benevento el día de la boda los vamos a avisar acá.',
+    dayTitle: 'El día',
+    day: [
+      { time: '16:30', title: 'Ceremonia', body: 'Llega 20 minutos antes. Partimos puntuales, prometido.' },
+      { time: 'Después', title: 'Aperitivo y cóctel', body: 'En los jardines de la masseria.' },
+      { time: 'Más tarde', title: 'Cena y fiesta', body: 'Mesas largas, risas, cocina italiana y baile hasta que las velas no ardan!' }
+    ],
+    bnKicker: 'La ciudad',
+    bnTitle: 'Benevento: romanos, brujas y buen viento.',
+    bnBody: 'Benevento era una de paradas obligatorias de la Vía Apia, la gran carretera que unía Roma con Brindisi, el puerto desde donde se zarpaba hacia Grecia y el Oriente.',
+    bnBody2: 'Antes de eso, la ciudad era de los samnitas, un pueblo de montaña que les dio harto trabajo a los romanos, y se llamaba Maleventum. Cuando Roma se quedó con ella, en el 268 a. C., a alguien el nombre le sonó a mala suerte y la rebautizaron Beneventum, “buen suceso”. Por si acaso.',
+    bnBody3: 'Siglos después, el emperador Trajano abrió desde aquí un atajo hacia Brindisi, y en el año 114 la ciudad le levantó un arco de triunfo. Sigue en pie en pleno centro, con los relieves casi intactos. Se ve a Trajano en escenas de paz y de guerra.',
+    bnBody4: 'A pocas cuadras hay un teatro romano donde todavía se dan funciones, un obelisco egipcio que llegó con el culto a Isis y la iglesia de Santa Sofía, del siglo VIII, de cuando Benevento era capital de un ducado longobardo. Hoy es Patrimonio de la Humanidad. Todo se recorre a pie, sin vitrinas ni filas de turistas.',
+    bnBody5: 'Cuenta la leyenda que de toda Italia llegaban las brujas volando de noche para juntarse bajo un nogal a orillas del río Sabato. En su honor se inventó el Strega (que significa “bruja”), un licor amarillo que se toma después de comer.',
+    bnBody6: 'Aquí les dejamos algunas recomendaciones para visitar en esta histórica ciudad!',
+    bnSeeTitle: 'Para caminar el fin de semana',
+    bnSee: [
+      { name: 'Arco de Trajano', when: '114 d. C.', body: 'La puerta de la ciudad y el mejor arco romano conservado del sur de Italia.' },
+      { name: 'Teatro romano', when: 'siglo II', body: 'Levantado bajo Adriano, con capacidad para unas 10.000 personas y aún en uso.' },
+      { name: 'Santa Sofía', when: 'año 760', body: 'Iglesia longobarda de planta circular, patrimonio de la Unesco.' },
+      { name: 'Obelisco de Isis', when: 'año 88 d. C.', body: 'Egipcio de verdad, en pleno centro, del templo dedicado a la diosa.' }
+    ],
+    tvKicker: 'Viaje y alojamiento',
+    tvTitle: 'Cómo llegar a Benevento',
+    tvLead: 'Como la mayoría viaja desde fuera de Italia, les dejamos acá el plan que nos parece más simple: llegar a Roma o a Nápoles y dormir en Benevento.',
+    tvRoutes: [
+      {
+        tag: 'Desde Chile',
+        title: 'Santiago–Roma y después tren rápido a Benevento',
+        body: 'Es la mejor opción: un vuelo a Roma Fiumicino con las menos escalas posibles y desde ahí el tren. Evita manejar varias horas recién llegando y deja todo el traslado en un tramo cómodo.',
+        steps: [
+          { n: '1', text: 'Vuelo Santiago (SCL) a Roma Fiumicino (FCO). Traten de comprar un pasaje único; si son pasajes separados, dejen harta holgura entre conexiones para equipaje, migración y un nuevo check-in.' },
+          { n: '2', text: 'Leonardo Express desde la estación que está dentro del aeropuerto hasta Roma Termini: hoy son unos 32 minutos sin paradas.' },
+          { n: '3', text: 'Tren de alta velocidad Roma Termini a Benevento, con Trenitalia o Italo. Hay servicios directos de alrededor de 1 h 47; algunos piden cambio en Caserta o Nápoles.' },
+          { n: '4', text: 'Lleguen el jueves 23 o el viernes 24 temprano, para descansar y absorber cualquier atraso.' }
+        ],
+        extra: 'En auto desde Fiumicino son unas 3 horas según el tráfico. Solo lo elegiríamos si ya venían pensando en recorrer Italia.'
+      },
+      {
+        tag: 'Desde Europa',
+        title: 'Vuelo directo a Nápoles',
+        body: 'Para quienes salen de Alemania y Países Bajos, Nápoles (NAP) es lo más cómodo: queda a unos 80 km de Benevento, cerca de una hora en auto. Roma FCO sirve igual de respaldo si el horario o el precio total conviene.',
+        steps: [
+          { n: '1', text: 'Bus directo: Air Campania tiene la línea 01 BN entre Nápoles y Benevento, con parada en la zona del aeropuerto. Es lo más simple si el horario calza con el vuelo.' },
+          { n: '2', text: 'Alibus más tren: el Alibus deja en Napoli Centrale en unos 15 minutos y de ahí sale tren a Benevento.' },
+          { n: '3', text: 'Transfer privado o compartido: la mejor idea si viajan en familia, con mucho equipaje o llegan tarde. Cuéntennos su vuelo y agrupamos a los que aterricen a horas parecidas.' },
+          { n: '4', text: 'Auto arrendado: útil solo si piensan recorrer Campania antes o después de la boda.' }
+        ],
+        extra: 'Salerno (QSR) y Bari (BRI) quedan como plan alternativo: elíjanlos solo si el vuelo es claramente mejor, porque el tramo por tierra es más largo.'
+      }
+    ],
+    tvStayAsk: '¡Cuando sepan en qué hotel se van a quedar, cuéntennos!',
+    tvStayTitle: 'Dónde dormir en Benevento',
+    tvStayBody: 'Les recomendamos quedarse en la ciudad de Benevento, en el centro histórico o cerca de la estación. Así quedamos todos cerca y es fácil compartir traslados durante el fin de semana.',
+    tvStay: [
+      { name: 'Villa Traiano', addr: 'Viale dei Rettori 9', body: 'Hotel boutique de 40 habitaciones en el centro histórico, a pasos del Arco de Trajano. Tiene garage privado pagado, sujeto a reserva.', who: 'Bien para parejas que priorizan ubicación y servicio de hotel.' },
+      { name: 'Antum Hotel', addr: 'Viale Principe di Napoli 137', body: 'Cuatro estrellas cerca de la estación, con habitaciones y suites, estacionamiento privado y transfer a pedido.', who: 'Bien para familias y grupos que llegan en tren.' },
+      { name: 'Domus Traiani', addr: 'Via Cupa Santa Lucia 7', body: 'B&B céntrico a pocos pasos del Arco de Trajano, con espacios comunes y estacionamiento según disponibilidad.', who: 'Bien para quienes prefieren algo más chico e íntimo, y moverse a pie.' },
+      { name: 'B&B y departamentos', addr: 'Centro histórico', body: 'El directorio local suma opciones como 30 Metri dal Duomo, 4 Passi dall\u2019Arco, Casarco y Tiengo 11.', who: 'Bien para familias, grupos chicos o estadías de varios días.' }
+    ],
+    tvChecksTitle: 'Antes de reservar, consulten con el hotel',
+    tvChecks: [
+      { text: 'Disponibilidad del jueves 23 al domingo 26 de septiembre, o las noches que necesite cada uno.' },
+      { text: 'Tarifa de grupo, cupo de habitaciones, fecha límite de liberación y condiciones de cancelación.' },
+      { text: 'Desayuno, recepción de noche, bodega de equipaje, accesibilidad y habitaciones familiares.' },
+      { text: 'Estacionamiento, si piensan moverse en auto.' }
+    ],
+    tvShuttleTitle: 'El traslado el día de la boda',
+    tvShuttleBody: 'Masseria Roseto está en Contrada Roseto, fuera del centro: son 4 a 6 km desde los alojamientos, unos 10 minutos por carretera.',
+    tvShuttle: [
+      { text: 'Cómo nos vamos a mover desde Benevento ese día todavía está por verse.' },
+      { text: 'Apenas lo tengamos definido, lo avisamos acá en la página.' },
+      { text: 'Si viajan con niños o necesitan algo de accesibilidad, cuéntennos.' }
+    ],
+    tvCarTitle: 'Para arrendar auto',
+    tvCarBody: 'Si quieren recorrer Campania antes o después de la boda, estas son las opciones más prácticas.',
+    tvCar: [
+      { code: 'NAP', name: 'Aeropuerto de Nápoles (NAP)', where: 'Avis, Budget, Europcar, Hertz, Maggiore, Locauto, Sicily by Car y otras', body: 'Los mesones están en el primer piso de llegadas y los autos se retiran a unos 700 m, con un shuttle gratis cada 15 minutos de 7:30 a 23:30. Sixt tiene su mesón en la planta baja de llegadas y los autos en el estacionamiento P3, frente al terminal.' },
+      { code: 'FCO', name: 'Aeropuerto de Roma Fiumicino (FCO)', where: 'Avis, Europcar, Hertz, Sixt, Maggiore, Locauto y otras', body: 'Todas las oficinas están juntas en la Torre Uffici 2 (Epua 2), a pie desde los terminales 1 y 3 siguiendo los letreros "Rent a car". Desde ahí son unas 3 horas en auto hasta Benevento.' }
+    ],
+    tvCarNote: 'Muchas arrendadoras entregan el auto solo con la licencia chilena, pero en Italia el permiso internacional es obligatorio en un control o si hay un accidente, y el seguro lo puede exigir. Se saca rápido en el Automóvil Club. Si necesitan caja automática, resérvenla con tiempo, y ojo con las zonas de tráfico restringido (ZTL) de los centros históricos. Nosotros siempre usamos Waze y funciona perfecto.',
+    dressTitle: 'Código de vestimenta',
+    dressBody: 'Elegante. Ojo con los tacos finos: buena parte de la tarde vamos a estar al aire libre y a veces hay suelo de gravilla o pasto. Mejor tacos gruesos o zapatos más bajos.',
+    dressBody2: 'A fines de septiembre las noches en la campiña son frescas, así que traigan un tapadito o chal las mujeres y una chaqueta los hombres.',
+    galleryTitle: 'Fotos',
+    galleryNote: 'Después de la boda subimos todo acá',
+    musicTitle: 'Pídenos una canción',
+    musicBody: 'Cuéntanos qué canción te hace ir a la pista y la sumamos a la lista de la noche.',
+    musicPlaceholder: 'Canción y artista',
+    musicCta: 'Sumar',
+    musicThanks: '¡Anotada! Gracias. Si quieres, pide otra.',
+    bookTitle: 'Déjanos un mensaje',
+    bookBody: 'Un saludo, un consejo o una advertencia. Todo se acepta.',
+    bookCta: 'Enviar',
+    bookPlaceholder: 'Escribe tu mensaje',
+    bookNamePlaceholder: 'Tu nombre',
+    bookThanks: '¡Gracias por tu mensaje! Lo leemos con cariño.',
+    book: [
+      { text: '«Ya era hora, chicos. Nos vemos en septiembre.»', from: 'Nonna Elena' },
+      { text: '«Reservo desde ahora el primer baile con la novia.»', from: 'Tío Beppe' }
+    ],
+    giftKicker: 'Regalos',
+    giftTitle: 'Tu presencia es el regalo',
+    giftLead: 'Sabemos que muchos viajaréis desde muy lejos para acompañarnos, y vuestra presencia es realmente el mejor regalo. Por eso, no tendremos una lista de objetos.',
+    giftLead2: 'Si aun así os hace ilusión regalarnos algo, hemos preparado una pequeña lista de experiencias que nos gustaría vivir durante nuestra luna de miel y nuestro primer año de casados.',
+    giftHowTitle: 'Cómo hacerlo',
+    giftHowBody: 'Elige la experiencia que quieras y el enlace te lleva a PayPal con el importe ya puesto. También puedes transferirlo o dejarnos un sobre ese día. Como prefieras.',
+    giftPay: 'Regalar con PayPal',
+    giftPaypalCta: 'Abrir PayPal',
+    giftIbanLabel: 'Transferencia',
+    giftHowNote: 'Cualquier duda, escríbenos!',
+    gifts: [
+      { title: 'Snacks de lujo para Purrito y Chica, que también celebran', price: '€50' },
+      { title: 'Una Vespa por un día para recorrer la costa sin apuro', price: '€80' },
+      { title: 'Una clase de cerámica para hacer nuestras propias tazas', price: '€120' },
+      { title: 'Una cena con vista al Duomo, en nuestra Florencia', price: '€150' },
+      { title: 'Kayak al atardecer hasta una cala escondida', price: '€200' },
+      { title: 'Un vuelo en globo al amanecer', price: '€300' }
+    ],
+    giftFoot: 'Ninguna cifra es obligatoria y nada cambia si prefieres no regalar nada: venir ya es mucho. Después del viaje te contamos en qué se convirtió cada experiencia.',
+    rsvpPrefix: 'Confirma antes del ',
+    rsvpBody: 'Dos minutos: quién viene, si comes algo especial y si necesitas traslado.',
+    footer: 'Hecho con mucho cariño · escríbenos por cualquier cosa',
+    nav: ['Inicio', 'Historia', 'El día', 'Viaje', 'Regalos', 'Galería']
+  },
+  it: {
+    switchLabel: 'Español',
+    kicker: 'Ci sposiamo',
+    dateLine: 'Sabato 25 settembre 2027',
+    place: 'Masseria Roseto · Contrada Roseto, Benevento',
+    invite: 'Saremmo felicissimi di averti con noi quel giorno. Qui trovi tutto quello che c’è da sapere, dagli orari a come arrivare e dove dormire.',
+    rsvpCta: 'Confermare la presenza',
+    detailsCta: 'Vedi i dettagli',
+    cdDays: 'giorni', cdHours: 'ore', cdMin: 'min', cdSec: 'sec',
+    cdNote: 'Quanto manca per vederci lì',
+    storyTitle: 'La storia di Trini e Luciano',
+    storyBody: 'Le nostre strade si sono incrociate per la prima volta nel pieno del freddo inverno tedesco del 2023 ad Ulm, tra le mura di un edificio universitario che, in momenti diversi della nostra vita, ci ha spinti a viaggiare e a restare lontani da casa, ma che col tempo si è trasformato in un luogo familiare e accogliente. Sin dai primi istanti, ci siamo resi conto di condividere un\u2019insolita alchimia, e ci siamo immediatamente sentiti liberi di parlare di qualsiasi argomento, dal più serio al più frivolo, con una leggerezza e una serenità d\u2019animo che non avevamo mai avvertito prima. La reciproca attrazione (e il tacito ma poco velato consenso di una certa gattina chiamata Chica) ci ha consentito di avvicinarci sempre di più, giorno dopo giorno, sguardo dopo sguardo, risata dopo risata. E fu così che, il fatidico 26 ottobre 2023, i nostri cuori hanno deciso di smettere di nascondersi, facendoci comprendere che non eravamo accomunati solo da una semplice amicizia, ma da un sentimento più profondo, che andava ben oltre ogni rosea immaginazione e che le parole farebbero fatica a descrivere. Non abbiamo impiegato molto a capire che fosse la forma più pura e sincera di amore, che nessuno dei due si sarebbe mai aspettato di scovare in una piccola cittadina sulle sponde del Danubio.',
+    storyBody2: 'Pochi mesi dopo, agli albori del 2024, abbiamo preso l\u2019importante decisione di vivere sotto lo stesso tetto. Nonostante l\u2019evidente entusiasmo di Chica, il gattone chiamato Purrito, giunto dal Cile in Germania insieme a Trini, non era inizialmente contento di dover dividere il nuovo appartamento con Luciano. Tuttavia, il tempo e, soprattutto, gli snack spazzolati con elegante voracità hanno fatto breccia nel cuoricino (e nel grande stomaco) del gattone cileno, che ha infine accettato di buon grado la presenza di un\u2019ennesima persona nel suo spazio vitale. E la nostra vita insieme è potuta finalmente iniziare nel migliore dei modi. In questi anni, non è passato giorno in cui non abbiamo celebrato il nostro amore con tenero affetto, dolci baci e delicate carezze (per non parlare di tutti i grattini richiesti da Trini!). Il legame che ci unisce è così forte che, il 2 aprile 2026, ci ha spinti a prometterci eterno amore reciproco a Firenze (la nostra città preferita), e a giurarlo definitivamente davanti a tutte le persone a noi care il 25 settembre 2027.',
+    venueKicker: 'Il luogo',
+    venueTitle: 'Masseria Roseto, nella campagna sannita',
+    venueBody: 'Una masseria del Settecento in Contrada Roseto, alle porte di Benevento: era un antico convento, oggi restaurato e circondato da vigne e uliveti. La cura la famiglia Cotroneo, che qui produce anche il proprio olio d\u2019oliva.',
+    venueBody2: 'Il pomeriggio si divide tra i giardini per l\u2019aperitivo, e le sale per la cena.',
+    homeKicker: 'Da dove veniamo',
+    homeTitle: 'Dodicimila chilometri.',
+    homeChile: 'Ñuble, Cile',
+    poemLead: ['Luciano è di Pratola Serra.', 'Trini è di Chillán.'],
+    poemA: [
+      ['Da tutte e due le parti l’inverno sa di legna,', 'i cani randagi ti accompagnano fino all’angolo', 'e il pullman passa quando gli pare.', 'In Cile lo chiamano micro.', 'Non passa neanche lì.'],
+      ['A Chillán c’è un signore che cerca l’acqua con una forcella di nocciolo.', 'Cammina il campo piano piano,', 'il ramo si piega da solo', 'e lì bisogna scavare.', 'A Pratola ce n’è un altro identico, con la coppola,', 'e lì i noccioli non mancano.', 'Non si sono mai visti,', 'non hanno mai sbagliato,', 'e a nessuno dei due hanno mai chiesto spiegazioni.'],
+      ['Le storie passano dalla nonna alla nipote', 'e a ogni giro ingrassano un po’:', 'il raccolto, più grande;', 'il maiale, più grasso;', 'il bisnonno, più coraggioso;', 'il terremoto, più lungo.', 'Gli studiosi la chiamano tradizione orale.', 'In paese lo chiamano restare a tavola.']
+    ],
+    poemB: [
+      ['A tutti e due è crollato il mondo addosso:', 'a Chillán nel trentanove,', 'all’Irpinia nell’ottanta.', 'Si sono rialzati con quello che c’era, che era poco,', 'e con quello che non c’era, che era ancora meno.', 'Per questo nessuno si impressiona facilmente', 'e ci sono candele nel cassetto della cucina.'],
+      ['La gente è quello che sembra,', 'che di questi tempi è già tanto.', 'Ha poco', 'e ti mette tutto in tavola,', 'e se non lo mangi si offende.', 'A Chillán ti dicono sírvase no más.', 'A Pratola, mangia, mangia.', 'È la stessa frase in due lingue', 'ed è una minaccia:', 'nessuno se ne va con la fame.'],
+      ['Dicono che tra Chillán e Pratola Serra', 'ci siano dodicimila chilometri.', 'Sarà.', 'Le mappe non hanno mai pranzato in nessuna delle due.']
+    ],
+    poemClose: ['Lei è andata a Pratola.', 'Lui è andato a Chillán.', 'Tutti e due sono arrivati a casa.'],
+    poemCredit: 'Con il permesso di Nicanor Parra, il poeta cileno che era di quelle parti.',
+    venueFacts: [
+      { k: 'Indirizzo', v: 'Contrada Roseto, 82100 Benevento (BN), Italia' },
+      { k: 'Telefono', v: '+39 0824 43142' },
+      { k: 'Spazi', v: 'Giardini per l\u2019aperitivo · sale per la cena' },
+      { k: 'Sito', v: 'masseriaroseto.it' }
+    ],
+    venueHowTitle: 'Come arrivare',
+    venueMapNote: 'Alle porte di Benevento, nella campagna sannita. I dettagli del trasporto da Benevento il giorno del matrimonio li comunicheremo qui.',
+    dayTitle: 'Il giorno',
+    day: [
+      { time: '16:30', title: 'Cerimonia', body: 'Arriva 20 minuti prima. Iniziamo puntuali, promesso!' },
+      { time: 'Dopo', title: 'Aperitivo e cocktail', body: 'Nei giardini della masseria.' },
+      { time: 'Più tardi', title: 'Cena e festa', body: 'Tavolate lunghe, risate, cucina italiana e balli fino a che le suole delle nostre scarpe non si consumano!' }
+    ],
+    bnKicker: 'La città',
+    bnTitle: 'Benevento: romani, streghe e buon vento.',
+    bnBody: 'Benevento era una delle tappe obbligate della Via Appia, la grande strada che univa Roma a Brindisi, il porto da cui si salpava verso la Grecia e l\u2019Oriente.',
+    bnBody2: 'Prima di allora la città era dei Sanniti, un popolo di montagna che diede parecchio filo da torcere ai romani, e si chiamava Maleventum. Quando Roma se ne impadronì, nel 268 a.C., a qualcuno il nome sembrò di cattivo augurio e la ribattezzarono Beneventum, “buon esito”. Non si sa mai.',
+    bnBody3: 'Secoli dopo l\u2019imperatore Traiano aprì da qui una scorciatoia verso Brindisi, e nel 114 la città gli innalzò un arco di trionfo. È ancora in piedi in pieno centro, con i rilievi quasi intatti. Vi si vede Traiano in scene di pace e di guerra.',
+    bnBody4: 'A pochi isolati c\u2019è un teatro romano dove si fanno ancora spettacoli, un obelisco egizio arrivato con il culto di Iside e la chiesa di Santa Sofia, dell\u2019VIII secolo, di quando Benevento era capitale di un ducato longobardo. Oggi è Patrimonio dell\u2019Umanità. Tutto si gira a piedi, senza vetrine né file di turisti.',
+    bnBody5: 'Narra la leggenda che da tutta Italia le streghe arrivassero in volo di notte per radunarsi sotto un noce sulle rive del fiume Sabato. In loro onore è nato lo Strega, un liquore giallo che si beve a fine pasto.',
+    bnBody6: 'Qui vi lasciamo qualche consiglio su cosa visitare in questa città storica!',
+    bnSeeTitle: 'Da vedere nel weekend',
+    bnSee: [
+      { name: 'Arco di Traiano', when: '114 d.C.', body: 'La porta della città e l\u2019arco romano meglio conservato del Sud.' },
+      { name: 'Teatro romano', when: 'II secolo', body: 'Costruito sotto Adriano, da circa 10.000 spettatori e ancora in uso.' },
+      { name: 'Santa Sofia', when: 'anno 760', body: 'Chiesa longobarda a pianta circolare, patrimonio Unesco.' },
+      { name: 'Obelisco di Iside', when: '88 d.C.', body: 'Egizio per davvero, in pieno centro, dal tempio dedicato alla dea.' }
+    ],
+    tvKicker: 'Viaggio e alloggio',
+    tvTitle: 'Come arrivare a Benevento',
+    tvLead: 'Dato che la maggior parte di voi viene da fuori Italia, qui c\u2019è il piano che ci sembra più semplice: arrivare a Roma o a Napoli e dormire a Benevento.',
+    tvRoutes: [
+      {
+        tag: 'Dal Cile',
+        title: 'Santiago–Roma e poi treno veloce per Benevento',
+        body: 'È l\u2019opzione migliore: un volo su Roma Fiumicino con il minor numero di scali e da lì il treno. Evita di guidare per ore appena arrivati e concentra tutto il trasferimento in una tratta comoda.',
+        steps: [
+          { n: '1', text: 'Volo Santiago (SCL) a Roma Fiumicino (FCO). Meglio un biglietto unico; se sono biglietti separati, lasciate ampio margine tra le coincidenze per bagagli, controlli e un nuovo check-in.' },
+          { n: '2', text: 'Leonardo Express dalla stazione interna all\u2019aeroporto fino a Roma Termini: oggi sono circa 32 minuti senza fermate.' },
+          { n: '3', text: 'Treno alta velocità Roma Termini–Benevento con Trenitalia o Italo. Ci sono servizi diretti di circa 1 h 47; alcuni richiedono cambio a Caserta o Napoli.' },
+          { n: '4', text: 'Arrivate giovedì 23 o venerdì 24 presto, per riposare e assorbire eventuali ritardi.' }
+        ],
+        extra: 'In auto da Fiumicino sono circa 3 ore, traffico permettendo. Lo sceglieremmo solo se fa parte di un giro più ampio in Italia.'
+      },
+      {
+        tag: 'Dall\u2019Europa',
+        title: 'Volo diretto su Napoli',
+        body: 'Per chi parte da Germania e Paesi Bassi, Napoli (NAP) è la scelta più comoda: circa 80 km da Benevento, quasi un\u2019ora in auto. Roma FCO resta un buon ripiego se orario o prezzo totale convengono.',
+        steps: [
+          { n: '1', text: 'Autobus diretto: Air Campania ha la linea 01 BN tra Napoli e Benevento, con fermata nella zona dell\u2019aeroporto. È la cosa più semplice se l\u2019orario combacia col volo.' },
+          { n: '2', text: 'Alibus più treno: l\u2019Alibus arriva a Napoli Centrale in circa 15 minuti e da lì parte il treno per Benevento.' },
+          { n: '3', text: 'Transfer privato o condiviso: ideale per famiglie, molti bagagli o arrivi in tarda serata. Diteci il vostro volo e raggruppiamo chi atterra a orari simili.' },
+          { n: '4', text: 'Auto a noleggio: utile solo se pensate di girare la Campania prima o dopo il matrimonio.' }
+        ],
+        extra: 'Salerno (QSR) e Bari (BRI) restano un piano alternativo: scegliteli solo se il volo è chiaramente migliore, perché la tratta su strada è più lunga.'
+      }
+    ],
+    tvStayAsk: 'Quando sapete in quale hotel starete, fatecelo sapere!',
+    tvStayTitle: 'Dove dormire a Benevento',
+    tvStayBody: 'Consigliamo di dormire in città, nel centro storico o vicino alla stazione. Così siamo tutti vicini ed è facile condividere gli spostamenti durante il weekend.',
+    tvStay: [
+      { name: 'Villa Traiano', addr: 'Viale dei Rettori 9', body: 'Boutique hotel di 40 camere nel centro storico, a due passi dall\u2019Arco di Traiano. Ha garage privato a pagamento, su prenotazione.', who: 'Bene per coppie che cercano posizione e servizio alberghiero.' },
+      { name: 'Antum Hotel', addr: 'Viale Principe di Napoli 137', body: 'Quattro stelle vicino alla stazione, con camere e suite, parcheggio privato e transfer su richiesta.', who: 'Bene per famiglie e gruppi che arrivano in treno.' },
+      { name: 'Domus Traiani', addr: 'Via Cupa Santa Lucia 7', body: 'B&B centrale a pochi passi dall\u2019Arco di Traiano, con spazi comuni e parcheggio secondo disponibilità.', who: 'Bene per chi preferisce qualcosa di piccolo e intimo, tutto a piedi.' },
+      { name: 'B&B e appartamenti', addr: 'Centro storico', body: 'La guida locale aggiunge opzioni come 30 Metri dal Duomo, 4 Passi dall\u2019Arco, Casarco e Tiengo 11.', who: 'Bene per famiglie, piccoli gruppi o soggiorni di più giorni.' }
+    ],
+    tvChecksTitle: 'Prima di prenotare, chiedete all\u2019hotel',
+    tvChecks: [
+      { text: 'Disponibilità da giovedì 23 a domenica 26 settembre, o le notti che servono a ciascuno.' },
+      { text: 'Tariffa di gruppo, numero di camere, data di rilascio e condizioni di cancellazione.' },
+      { text: 'Colazione, reception notturna, deposito bagagli, accessibilità e camere familiari.' },
+      { text: 'Parcheggio, se pensate di muovervi in auto.' }
+    ],
+    tvShuttleTitle: 'Il trasporto il giorno del matrimonio',
+    tvShuttleBody: 'Masseria Roseto è in Contrada Roseto, fuori dal centro: 4-6 km dagli alloggi, circa 10 minuti di strada.',
+    tvShuttle: [
+      { text: 'Come ci sposteremo da Benevento quel giorno è ancora da definire.' },
+      { text: 'Appena avremo i dettagli, li pubblicheremo qui sul sito.' },
+      { text: 'Diteci se viaggiate con bambini o se serve qualcosa per l\u2019accessibilità.' }
+    ],
+    tvCarTitle: 'Per noleggiare un\u2019auto',
+    tvCarBody: 'Se volete girare la Campania prima o dopo il matrimonio, queste sono le opzioni più pratiche.',
+    tvCar: [
+      { code: 'NAP', name: 'Aeroporto di Napoli (NAP)', where: 'Avis, Budget, Europcar, Hertz, Maggiore, Locauto, Sicily by Car e altri', body: 'I banchi sono al primo piano degli arrivi e le auto si ritirano a circa 700 m, con una navetta gratuita ogni 15 minuti dalle 7:30 alle 23:30. Sixt ha il banco al piano terra degli arrivi e le auto nel parcheggio P3, di fronte al terminal.' },
+      { code: 'FCO', name: 'Aeroporto di Roma Fiumicino (FCO)', where: 'Avis, Europcar, Hertz, Sixt, Maggiore, Locauto e altri', body: 'Tutti gli uffici sono insieme nella Torre Uffici 2 (Epua 2), a piedi dai terminal 1 e 3 seguendo i cartelli "Rent a car". Da lì sono circa 3 ore di auto fino a Benevento.' }
+    ],
+    tvCarNote: 'Molti autonoleggi consegnano l\u2019auto anche solo con la patente cilena, ma in Italia il permesso internazionale è obbligatorio in caso di controllo o incidente, e l\u2019assicurazione può richiederlo. Si fa in fretta all\u2019Automóvil Club. Se vi serve il cambio automatico prenotatelo per tempo, e attenzione alle ZTL dei centri storici. Noi usiamo sempre Waze e funziona benissimo.',
+    dressTitle: 'Come vestirsi',
+    dressBody: 'Elegante. Attenzione ai tacchi sottili: staremo all\u2019aperto per buona parte del pomeriggio e in certi punti il terreno è di ghiaia o erba. Meglio un tacco largo o scarpe più basse.',
+    dressBody2: 'A fine settembre le sere in campagna sono fresche: portate uno scialle o un coprispalle per le donne e una giacca per gli uomini.',
+    galleryTitle: 'Foto',
+    galleryNote: 'Dopo il matrimonio carichiamo tutto qui',
+    musicTitle: 'Chiedici una canzone',
+    musicBody: 'Dicci il pezzo che ti porta in pista e lo aggiungiamo alla scaletta della serata.',
+    musicPlaceholder: 'Canzone e artista',
+    musicCta: 'Aggiungi',
+    musicThanks: 'Segnata! Grazie. Se vuoi, chiedine un’altra.',
+    bookTitle: 'Lasciaci un messaggio',
+    bookBody: 'Un saluto, un consiglio o un avvertimento. Va tutto bene.',
+    bookCta: 'Invia',
+    bookPlaceholder: 'Scrivi il tuo messaggio',
+    bookNamePlaceholder: 'Il tuo nome',
+    bookThanks: 'Grazie per il tuo messaggio! Lo leggeremo con affetto.',
+    book: [
+      { text: '«Era ora, ragazzi. Ci vediamo a settembre.»', from: 'Nonna Elena' },
+      { text: '«Prenoto già il primo ballo con la sposa.»', from: 'Zio Beppe' }
+    ],
+    giftKicker: 'Regali',
+    giftTitle: 'La vostra presenza è il regalo',
+    giftLead: 'Sappiamo che molti di voi viaggeranno da molto lontano per accompagnarci, e la vostra presenza è davvero il regalo più bello. Per questo non avremo una lista di oggetti.',
+    giftLead2: 'Se comunque avete voglia di regalarci qualcosa, abbiamo preparato una piccola lista di esperienze che ci piacerebbe vivere durante la luna di miele e il nostro primo anno di matrimonio.',
+    giftHowTitle: 'Come fare',
+    giftHowBody: 'Scegliete l\u2019esperienza che volete e il link vi porta su PayPal con l\u2019importo già inserito. Potete anche fare un bonifico o lasciarci una busta quel giorno. Come preferite.',
+    giftPay: 'Regala con PayPal',
+    giftPaypalCta: 'Apri PayPal',
+    giftIbanLabel: 'Bonifico',
+    giftHowNote: 'Per qualsiasi dubbio, scriveteci!',
+    gifts: [
+      { title: 'Snack di lusso per Purrito e Chica, che festeggiano anche loro', price: '€50' },
+      { title: 'Una Vespa per un giorno, per girare la costa senza fretta', price: '€80' },
+      { title: 'Una lezione di ceramica per farci le nostre tazze', price: '€120' },
+      { title: 'Una cena con vista sul Duomo, nella nostra Firenze', price: '€150' },
+      { title: 'Kayak al tramonto fino a una caletta nascosta', price: '€200' },
+      { title: 'Un volo in mongolfiera all\u2019alba', price: '€300' }
+    ],
+    giftFoot: 'Nessuna cifra è obbligatoria e non cambia niente se preferite non regalare nulla: venire è già molto. Dopo il viaggio vi raccontiamo in cosa si è trasformata ogni esperienza.',
+    rsvpPrefix: 'Conferma entro il ',
+    rsvpBody: 'Due minuti: chi viene, se mangi qualcosa di particolare e se ti serve un trasporto.',
+    footer: 'Fatto con molto affetto · scrivici per qualsiasi cosa',
+    nav: ['Home', 'Storia', 'Il giorno', 'Viaggio', 'Regali', 'Galleria']
+  }
+};
+
+const RSVP_T = {
+  es: {
+    title: 'Cuéntanos si vienes',
+    nameLabel: 'Tu nombre y apellido',
+    attendLabel: '¿Vienes a la boda?', yes: 'Sí, ahí estaré', no: 'No puedo ir',
+    guestsLabel: '¿Cuántas personas vienen contigo?',
+    guestName: 'Acompañante ',
+    dietLabel: 'Restricciones alimentarias',
+    dietPh: 'Vegetariano, celíaco, alergias… tuyas o de tus acompañantes',
+    transportLabel: '¿Necesitarías traslado desde Benevento el día de la boda?',
+    transportOpts: [{ value: 'Sí', label: 'Sí' }, { value: 'No', label: 'No' }, { value: 'Todavía no sabe', label: 'Todavía no sé' }],
+    nightsLabel: '¿Qué noches te alojas en la zona?',
+    nightsHint: 'Marca todas las que correspondan.',
+    nights: [{ value: 'Jue 23', label: 'Jue 23' }, { value: 'Vie 24', label: 'Vie 24' }, { value: 'Sáb 25', label: 'Sáb 25' }, { value: 'Dom 26', label: 'Dom 26' }],
+    cancel: 'Cancelar', send: 'Enviar', sending: 'Enviando…', close: 'Cerrar',
+    errorRequired: 'Falta tu nombre y si vienes o no.',
+    errorSend: 'No se pudo enviar. Inténtalo de nuevo o escríbenos a ',
+    thanksTitle: '¡Gracias!',
+    thanksYes: 'Recibimos tu confirmación. Nos vemos el 25 de septiembre en Masseria Roseto.',
+    thanksNo: 'Recibimos tu respuesta. Te vamos a extrañar; gracias por avisarnos.'
+  },
+  it: {
+    title: 'Dicci se vieni',
+    nameLabel: 'Nome e cognome',
+    attendLabel: 'Vieni al matrimonio?', yes: 'Sì, ci sarò', no: 'Non posso venire',
+    guestsLabel: 'Quante persone vengono con te?',
+    guestName: 'Accompagnatore ',
+    dietLabel: 'Esigenze alimentari',
+    dietPh: 'Vegetariano, celiachia, allergie… tue o dei tuoi accompagnatori',
+    transportLabel: 'Ti servirebbe un trasporto da Benevento il giorno del matrimonio?',
+    transportOpts: [{ value: 'Sí', label: 'Sì' }, { value: 'No', label: 'No' }, { value: 'Todavía no sabe', label: 'Non lo so ancora' }],
+    nightsLabel: 'Quali notti dormi in zona?',
+    nightsHint: 'Segna tutte quelle che servono.',
+    nights: [{ value: 'Jue 23', label: 'Gio 23' }, { value: 'Vie 24', label: 'Ven 24' }, { value: 'Sáb 25', label: 'Sab 25' }, { value: 'Dom 26', label: 'Dom 26' }],
+    cancel: 'Annulla', send: 'Invia', sending: 'Invio…', close: 'Chiudi',
+    errorRequired: 'Mancano il tuo nome e se vieni o no.',
+    errorSend: 'Invio non riuscito. Riprova o scrivici a ',
+    thanksTitle: 'Grazie!',
+    thanksYes: 'Abbiamo ricevuto la tua conferma. Ci vediamo il 25 settembre alla Masseria Roseto.',
+    thanksNo: 'Abbiamo ricevuto la tua risposta. Ci mancherai; grazie per avercelo detto.'
+  }
+};
+
+function unitValue(unit, left) {
+  if (unit === 'd') return String(Math.floor(left / 86400));
+  const n = unit === 'h' ? Math.floor((left % 86400) / 3600)
+    : unit === 'm' ? Math.floor((left % 3600) / 60)
+    : left % 60;
+  return String(n).padStart(2, '0');
+}
+
+/* Self-ticking leaf so the countdown never re-renders the two page trees. */
+class Tick extends React.Component {
+  constructor(p) {
+    super(p);
+    this.state = { left: Math.max(0, Math.floor((WEDDING_AT - Date.now()) / 1000)) };
+  }
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      this.setState({ left: Math.max(0, Math.floor((WEDDING_AT - Date.now()) / 1000)) });
+    }, 1000);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  render() { return unitValue(this.props.unit, this.state.left); }
+}
+
+function tickSet() {
+  return {
+    d: React.createElement(Tick, { unit: 'd' }),
+    h: React.createElement(Tick, { unit: 'h' }),
+    m: React.createElement(Tick, { unit: 'm' }),
+    s: React.createElement(Tick, { unit: 's' })
+  };
+}
+
+/* ═══ Intro al cargar: "¡Nos casamos!" con challas y serpentinas ═══
+   Telón a pantalla completa que se levanta solo a los INTRO_MS (o al tocar,
+   hacer scroll o apretar Esc/Enter/Espacio). Las challas son un <canvas> aparte
+   que sigue cayendo sobre la página un ratito después de que sube el telón. */
+const INTRO_MS = 4600;
+const INTRO_LIFT_MS = 900;
+const INTRO_T = {
+  es: { words: ['¡Nos', 'casamos!'], date: '25 · 09 · 2027 · Benevento', hint: 'Toca para entrar' },
+  it: { words: ['Ci', 'sposiamo!'], date: '25 · 09 · 2027 · Benevento', hint: 'Tocca per entrare' }
+};
+
+function introShade(color, f) {
+  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color);
+  if (!m) return color;
+  const hex = m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1];
+  const n = parseInt(hex, 16);
+  return 'rgb(' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => Math.round(c * f)).join(',') + ')';
+}
+
+class Intro extends React.Component {
+  constructor(p) {
+    super(p);
+    this.state = { phase: 'show' }; // show → leave (telón subiendo) → confetti (solo challas) → done
+    this.parts = [];
+    this.timers = [];
+    this.canvasRef = React.createRef();
+    this.curtainRef = React.createRef();
+    this.calm =typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.leave = () => {
+      if (this.state.phase !== 'show') return;
+      document.documentElement.classList.remove('tl-intro-on');
+      this.setState({ phase: 'leave' });
+      this.later(() => {
+        const now = performance.now();
+        this.fadeAt = Math.max(now + 2200, this.t0 + 4400);
+        this.setState({ phase: this.calm ? 'done' : 'confetti' });
+      }, INTRO_LIFT_MS);
+    };
+    this.onKey = (e) => {
+      if (this.state.phase !== 'show' || !['Escape', 'Enter', ' '].includes(e.key)) return;
+      e.preventDefault();
+      this.leave();
+    };
+    this.onResize = () => this.place();
+    this.frame = (now) => this.step(now);
+    // Pausa la entrada de la portada (y el scroll) hasta que suba el telón.
+    document.documentElement.classList.add('tl-intro-on');
+  }
+
+  later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
+
+  componentDidMount() {
+    this.t0 = performance.now();
+    window.addEventListener('keydown', this.onKey);
+    window.addEventListener('wheel', this.leave, { passive: true });
+    window.addEventListener('touchmove', this.leave, { passive: true });
+    window.addEventListener('resize', this.onResize);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', this.onResize);
+      window.visualViewport.addEventListener('scroll', this.onResize);
+    }
+    this.later(this.leave, INTRO_MS);
+    const canvas = this.canvasRef.current;
+    if (!this.calm && canvas && canvas.getContext) this.ctx = canvas.getContext('2d');
+    this.place();
+    if (!this.ctx) return;
+    const css = getComputedStyle(document.documentElement);
+    const v = (name, fb) => (css.getPropertyValue(name) || '').trim() || fb;
+    this.colors = [
+      v('--color-accent-300', '#ffc6a5'), v('--color-accent-400', '#f6a06b'), v('--color-accent-400', '#f6a06b'),
+      v('--color-accent-500', '#d67f48'), v('--color-accent-500', '#d67f48'), v('--color-accent-600', '#b2622d'),
+      v('--color-accent-2-400', '#aebf92'), v('--color-accent-2-500', '#8fa073'), v('--color-accent-2-600', '#728157'),
+      '#e6b54a', '#e6b54a', '#f1cf86'
+    ].map((c) => ({ c, b: introShade(c, 0.78) }));
+    // Cañones desde las dos esquinas de abajo, lluvia desde arriba y un segundo disparo.
+    this.later(() => { this.cannon(0, 1); this.cannon(1, 1); }, 650);
+    this.later(() => { this.rainUntil = performance.now() + 1700; }, 1100);
+    this.later(() => { this.cannon(0, 0.6); this.cannon(1, 0.6); }, 2000);
+    this.quietAt = this.t0 + 2900; // después de esto ya no se lanzan más challas
+    this.raf = requestAnimationFrame(this.frame);
+  }
+
+  componentWillUnmount() {
+    this.timers.forEach(clearTimeout);
+    cancelAnimationFrame(this.raf);
+    window.removeEventListener('keydown', this.onKey);
+    window.removeEventListener('wheel', this.leave);
+    window.removeEventListener('touchmove', this.leave);
+    window.removeEventListener('resize', this.onResize);
+    if (window.visualViewport) {
+      window.visualViewport.removeEventListener('resize', this.onResize);
+      window.visualViewport.removeEventListener('scroll', this.onResize);
+    }
+    document.documentElement.classList.remove('tl-intro-on');
+  }
+
+  componentDidUpdate(_, prev) {
+    if (prev.phase === 'show' && this.state.phase !== 'show') {
+      window.removeEventListener('keydown', this.onKey);
+      window.removeEventListener('wheel', this.leave);
+      window.removeEventListener('touchmove', this.leave);
+    }
+  }
+
+  /* En el celular la página mide 1180px de ancho, así que el "viewport" de los
+     elementos fijos es más grande que la pantalla. Telón y challas se ajustan
+     al área visible de verdad (visualViewport) para quedar centrados. */
+  place() {
+    const vv = window.visualViewport;
+    this.w = vv ? vv.width : window.innerWidth;
+    this.h = vv ? vv.height : window.innerHeight;
+    const box = {
+      left: (vv ? vv.offsetLeft : 0) + 'px', top: (vv ? vv.offsetTop : 0) + 'px',
+      width: this.w + 'px', height: this.h + 'px', right: 'auto', bottom: 'auto'
+    };
+    if (this.curtainRef.current) Object.assign(this.curtainRef.current.style, box);
+    const c = this.canvasRef.current;
+    if (!c) return;
+    Object.assign(c.style, box);
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cw = Math.round(this.w * this.dpr), ch = Math.round(this.h * this.dpr);
+    if (c.width !== cw) c.width = cw;
+    if (c.height !== ch) c.height = ch;
+    this.s =Math.min(1.25, Math.max(0.75, Math.min(this.w, this.h) / 700)); // tamaño de cada challa
+    this.vs = Math.sqrt(this.h / 800);                                         // fuerza de los cañones
+    this.density = Math.min(1.2, Math.max(0.45, this.w / 1100));
+  }
+
+  piece(x, y, vx, vy) {
+    const s = this.s;
+    const r = Math.random();
+    const kind = r < 0.1 ? 'streamer' : r < 0.32 ? 'dot' : 'rect';
+    const col = this.colors[(Math.random() * this.colors.length) | 0];
+    return {
+      kind, x, y, vx, vy, c: col.c, b: col.b,
+      w: (7 + Math.random() * 6) * s, h: (4 + Math.random() * 4) * s, r: (2.6 + Math.random() * 2.4) * s,
+      len: 9 + ((Math.random() * 7) | 0),
+      rot: Math.random() * 6.283, spin: (Math.random() - 0.5) * 0.24,
+      tilt: Math.random() * 6.283, tiltSpd: 0.08 + Math.random() * 0.12,
+      wob: Math.random() * 6.283, wobSpd: 0.04 + Math.random() * 0.06, sway: (0.4 + Math.random() * 0.9) * s,
+      drag: kind === 'dot' ? 0.986 : kind === 'streamer' ? 0.976 : 0.982,
+      term: (kind === 'dot' ? 4.2 : kind === 'streamer' ? 2.3 : 2.4 + Math.random() * 1.2) * s
+    };
+  }
+
+  cannon(side, power) {
+    const n = Math.round(110 * this.density * power);
+    const x0 = side ? this.w + 10 : -10;
+    const y0 = this.h * 0.98;
+    for (let i = 0; i < n; i++) {
+      const a = (58 + (Math.random() - 0.5) * 34) * Math.PI / 180;
+      const sp = (19 + Math.random() * 12) * this.vs * Math.sqrt(power);
+      this.parts.push(this.piece(x0, y0, Math.cos(a) * sp * (side ? -1 : 1), -Math.sin(a) * sp));
+    }
+  }
+
+  step(now) {
+    const ctx = this.ctx;
+    const k = Math.min(3, (now - (this.last || now)) / 16.667) || 1;
+    this.last = now;
+    if (this.rainUntil && now < this.rainUntil) {
+      const want = this.density * 2.4 * k;
+      let n = Math.floor(want) + (Math.random() < want % 1 ? 1 : 0);
+      while (n--) this.parts.push(this.piece(Math.random() * this.w, -20, (Math.random() - 0.5) * 2 * this.s, (1 + Math.random() * 2) * this.s));
+    }
+    const alpha = this.fadeAt && now > this.fadeAt ? Math.max(0, 1 - (now - this.fadeAt) / 1200) : 1;
+    const d = this.dpr;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.globalAlpha = alpha;
+    let keep = 0;
+    for (const p of this.parts) {
+      const dr = Math.pow(p.drag, k);
+      p.vx *= dr;
+      p.vy = Math.min(p.vy * dr + 0.26 * k, p.term);
+      p.wob += p.wobSpd * k;
+      p.x += (p.vx + Math.cos(p.wob) * p.sway) * k;
+      p.y += p.vy * k;
+      p.rot += p.spin * k;
+      p.tilt += p.tiltSpd * k;
+      if (p.y > this.h + 80) continue;
+      this.parts[keep++] = p;
+      if (p.kind === 'rect') {
+        const cr = Math.cos(p.rot), sr = Math.sin(p.rot), f = Math.cos(p.tilt);
+        ctx.setTransform(d * cr, d * sr, -d * sr * f, d * cr * f, d * p.x, d * p.y);
+        ctx.fillStyle = f < 0 ? p.b : p.c;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      } else if (p.kind === 'dot') {
+        ctx.setTransform(d, 0, 0, d, 0, 0);
+        ctx.fillStyle = p.c;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, p.r, p.r * (0.35 + 0.65 * Math.abs(Math.cos(p.tilt))), p.rot, 0, 6.283);
+        ctx.fill();
+      } else {
+        // Serpentina: cinta ondulada que va quedando detrás de su movimiento.
+        const hd = Math.atan2(p.vy, p.vx + Math.cos(p.wob) * p.sway) + Math.PI;
+        const ch = Math.cos(hd), sh = Math.sin(hd), seg = 5 * this.s, amp = 4 * this.s;
+        ctx.setTransform(d * ch, d * sh, -d * sh, d * ch, d * p.x, d * p.y);
+        ctx.strokeStyle = p.c;
+        ctx.lineWidth = 3 * this.s;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        for (let i = 1; i <= p.len; i++) ctx.lineTo(i * seg, Math.sin(i * 0.8 + p.wob * 3) * amp);
+        ctx.stroke();
+      }
+    }
+    this.parts.length = keep;
+    const over = this.state.phase === 'confetti' && (alpha <= 0 || (!keep && now > this.quietAt));
+    if (over) { this.setState({ phase: 'done' }); return; }
+    this.raf = requestAnimationFrame(this.frame);
+  }
+
+  render() {
+    const phase = this.state.phase;
+    if (phase === 'done') return null;
+    const h = React.createElement;
+    const t = INTRO_T[this.props.lang] || INTRO_T.es;
+    let i = 0;
+    const words = t.words.map((w, wi) => h('span', { key: wi, className: 'tl-intro-word', 'aria-hidden': true },
+      Array.from(w).map((ch, ci) => h('span', { key: ci, className: 'tl-intro-ch', style: { '--i': i++ } }, ch))));
+    const curtain = phase === 'show' || phase === 'leave'
+      ? h('div', { key: 'curtain', ref: this.curtainRef, className: 'tl-intro' + (phase === 'leave' ? ' is-leaving' : ''), onClick: this.leave },
+          h('div', { className: 'tl-intro-blobs', 'aria-hidden': true }),
+          h('div', { className: 'tl-intro-inner' },
+            h('svg', { className: 'tl-intro-rings', width: 92, height: 54, viewBox: '0 0 92 54', 'aria-hidden': true },
+              h('circle', { cx: 33, cy: 27, r: 20 }),
+              h('circle', { cx: 59, cy: 27, r: 20 })),
+            h('span', { className: 'tl-intro-names' }, 'Trini & Luciano'),
+            h('p', { className: 'tl-intro-title' }, h('span', { className: 'tl-sr' }, t.words.join(' ')), words),
+            h('span', { className: 'tl-intro-date' }, t.date)),
+          h('span', { className: 'tl-intro-hint' }, t.hint))
+      : null;
+    return h(React.Fragment, null, curtain,
+      this.calm ? null : h('canvas', { key: 'confetti', ref: this.canvasRef, className: 'tl-confetti', 'aria-hidden': true }));
+  }
+}
+
+function toLines(arr) { return arr.map((text) => ({ text })); }
+function toStanzas(arr) { return arr.map((s) => ({ lines: toLines(s) })); }
+
+class Component extends DCLogic {
+  state = { lang: null, rsvpOpen: false, attend: null, guests: 0, rsvpStatus: 'idle', rsvpError: '', songStatus: 'idle', bookStatus: 'idle' };
+
+  constructor(props) {
+    super(props);
+    this.tickA = tickSet();
+    this.tickB = tickSet();
+    this.intro = React.createElement(Intro, { lang: props.defaultLang || 'es' });
+    this.navCache = {};
+    this.toggle = () => this.setState((s) => ({
+      lang: (s.lang ?? (this.props.defaultLang || 'es')) === 'es' ? 'it' : 'es'
+    }));
+    this.slotCache = {};
+    this.curLang = () => this.state.lang ?? (this.props.defaultLang || 'es');
+    this.openRsvp = () => this.setState({ rsvpOpen: true, attend: null, guests: 0, rsvpStatus: 'idle', rsvpError: '' });
+    this.closeRsvp = () => this.setState({ rsvpOpen: false });
+    this.stop = (e) => e.stopPropagation();
+    this.setAttendYes = () => this.setState({ attend: 'yes', rsvpStatus: 'idle' });
+    this.setAttendNo = () => this.setState({ attend: 'no', rsvpStatus: 'idle' });
+    this.guestHandlers = [0, 1, 2, 3, 4].map((n) => () => this.setState({ guests: n }));
+    this.onKey = (e) => { if (e.key === 'Escape' && this.state.rsvpOpen) this.closeRsvp(); };
+    this.email = () => this.props.rsvpEmail || 'lantanotrinidad@gmail.com';
+    /* Sends one submission: a row in the Google Sheet tab for `tipo` (this decides success),
+       plus a best-effort email via FormSubmit that only arrives once the address is activated.
+       The script answers {"ok":true} with CORS allowed; anything else (error page, network
+       failure) rejects, so the form shows an error instead of a false "sent". */
+    this.post = (tipo, subject, fields) => {
+      const sheetUrl = this.props.sheetUrl || 'https://script.google.com/macros/s/AKfycbzaATmtUxUeQ5ciWXWg0F88OpCy9n9mJ_dXmKVWDnJOwsW_V0y1FdMJ7VSnX6rksnJM/exec';
+      fetch('https://formsubmit.co/ajax/' + encodeURIComponent(this.email()), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(Object.assign({ _subject: subject, _template: 'table', _captcha: 'false' }, fields))
+      }).catch(() => {});
+      return fetch(sheetUrl, { method: 'POST', body: JSON.stringify(Object.assign({ _tipo: tipo }, fields)) })
+        .then((res) => res.json())
+        .then((data) => { if (!data || data.ok !== true) throw new Error('sheet rejected'); });
+    };
+    this.submitSong = (e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const cancion = String(new FormData(form).get('cancion') || '').trim();
+      if (!cancion || this.state.songStatus === 'sending') return;
+      const idioma = this.curLang() === 'it' ? 'Italiano' : 'Español';
+      this.setState({ songStatus: 'sending' });
+      this.post('cancion', 'Boda · Canción: ' + cancion, { 'Canción': cancion, Idioma: idioma })
+        .then(() => { form.reset(); this.setState({ songStatus: 'sent' }); })
+        .catch(() => this.setState({ songStatus: 'error' }));
+    };
+    this.submitBook = (e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const fd = new FormData(form);
+      const mensaje = String(fd.get('mensaje') || '').trim();
+      if (!mensaje || this.state.bookStatus === 'sending') return;
+      const nombre = String(fd.get('nombre') || '').trim() || '—';
+      const idioma = this.curLang() === 'it' ? 'Italiano' : 'Español';
+      this.setState({ bookStatus: 'sending' });
+      this.post('mensaje', 'Boda · Mensaje de ' + nombre, { Nombre: nombre, Mensaje: mensaje, Idioma: idioma })
+        .then(() => { form.reset(); this.setState({ bookStatus: 'sent' }); })
+        .catch(() => this.setState({ bookStatus: 'error' }));
+    };
+    this.submitRsvp = (e) => {
+      e.preventDefault();
+      const lang = this.curLang();
+      const r = RSVP_T[lang] || RSVP_T.es;
+      const fd = new FormData(e.currentTarget);
+      const nombre = String(fd.get('nombre') || '').trim();
+      if (!nombre || !this.state.attend) {
+        this.setState({ rsvpStatus: 'error', rsvpError: r.errorRequired });
+        return;
+      }
+      const yes = this.state.attend === 'yes';
+      const payload = {
+        Nombre: nombre,
+        Asiste: yes ? 'Sí' : 'No'
+      };
+      if (yes) {
+        payload['Acompañantes'] = String(this.state.guests);
+        const names = [];
+        for (let i = 1; i <= this.state.guests; i++) names.push(String(fd.get('acompanante_' + i) || '').trim() || '(sin nombre)');
+        if (names.length) payload['Nombres de acompañantes'] = names.join(', ');
+        payload['Restricciones alimentarias'] = String(fd.get('dieta') || '').trim() || '—';
+        payload['Traslado desde Benevento'] = fd.get('traslado') || '—';
+        payload['Noches de alojamiento'] = fd.getAll('noches').join(', ') || '—';
+      }
+      payload['Idioma'] = lang === 'it' ? 'Italiano' : 'Español';
+      this.setState({ rsvpStatus: 'sending', rsvpError: '' });
+      this.post('rsvp', 'Boda · ' + nombre + (yes ? ' viene' : ' no viene'), payload)
+        .then(() => this.setState({ rsvpStatus: 'sent' }))
+        .catch(() => this.setState({ rsvpStatus: 'error', rsvpError: r.errorSend + this.email() }));
+    };
+  }
+
+  componentDidMount() { window.addEventListener('keydown', this.onKey); }
+  componentWillUnmount() { window.removeEventListener('keydown', this.onKey); }
+
+  renderVals() {
+    const lang = this.state.lang ?? (this.props.defaultLang || 'es');
+    const dict = DICTS[lang] || DICTS.es;
+    const NAV_IDS = ['inicio', 'historia', 'el-dia', 'viaje', 'regalos', 'galeria'];
+    if (!this.navCache[lang]) this.navCache[lang] = dict.nav.map((label, i) => ({ label, href: '#' + NAV_IDS[i] }));
+    const deadline = this.props.rsvpDeadline || '1 · 08 · 2027';
+    const key = lang + '|' + deadline;
+    if (!this.tCache) this.tCache = {};
+    if (!this.tCache[key]) {
+      this.tCache[key] = Object.assign({}, dict, {
+        rsvpTitle: dict.rsvpPrefix + deadline,
+        poemLead: toLines(dict.poemLead),
+        poemA: toStanzas(dict.poemA),
+        poemB: toStanzas(dict.poemB),
+        poemClose: toLines(dict.poemClose),
+        leadLuciano: dict.poemLead[0], leadTrini: dict.poemLead[1],
+        closeHer: dict.poemClose[0], closeHim: dict.poemClose[1], closeBoth: dict.poemClose[2]
+      });
+    }
+
+    const handle = (this.props.paypalUser || 'TrinidadLantano').replace(/^@/, '');
+    const base = 'https://paypal.me/' + handle;
+    const gkey = key + '|' + handle;
+    if (!this.giftCache) this.giftCache = {};
+    if (!this.giftCache[gkey]) {
+      this.giftCache[gkey] = dict.gifts.map((g) => Object.assign({}, g, {
+        href: base + '/' + g.price.replace(/[^0-9.]/g, '') + 'EUR'
+      }));
+    }
+
+    const r = RSVP_T[lang] || RSVP_T.es;
+    const st = this.state;
+    const skey = lang + '|' + st.guests;
+    if (!this.slotCache[skey]) {
+      this.slotCache[skey] = Array.from({ length: st.guests }, (_, i) => ({ name: 'acompanante_' + (i + 1), label: r.guestName + (i + 1) }));
+    }
+    const sent = st.rsvpStatus === 'sent';
+    const note = (status, thanks) => (status === 'sent' ? thanks : status === 'error' ? r.errorSend + this.email() : '');
+
+    return {
+      r,
+      songSending: st.songStatus === 'sending',
+      songCta: st.songStatus === 'sending' ? r.sending : dict.musicCta,
+      songNote: note(st.songStatus, dict.musicThanks),
+      submitSong: this.submitSong,
+      bookSending: st.bookStatus === 'sending',
+      bookCta: st.bookStatus === 'sending' ? r.sending : dict.bookCta,
+      bookNote: note(st.bookStatus, dict.bookThanks),
+      submitBook: this.submitBook,
+      rsvpOpen: st.rsvpOpen,
+      rsvpFormVisible: !sent,
+      rsvpSent: sent,
+      dialogTitle: sent ? r.thanksTitle : r.title,
+      thanksBody: st.attend === 'no' ? r.thanksNo : r.thanksYes,
+      attendYes: st.attend === 'yes',
+      attendNo: st.attend === 'no',
+      showDetails: st.attend === 'yes',
+      guestOpts: [0, 1, 2, 3, 4].map((n) => ({ label: String(n), checked: st.guests === n, onChange: this.guestHandlers[n] })),
+      companions: this.slotCache[skey],
+      hasCompanions: st.guests > 0,
+      hasRsvpError: st.rsvpStatus === 'error',
+      rsvpError: st.rsvpError,
+      sending: st.rsvpStatus === 'sending',
+      submitLabel: st.rsvpStatus === 'sending' ? r.sending : r.send,
+      openRsvp: this.openRsvp,
+      closeRsvp: this.closeRsvp,
+      stop: this.stop,
+      setAttendYes: this.setAttendYes,
+      setAttendNo: this.setAttendNo,
+      submitRsvp: this.submitRsvp,
+      lang,
+      t: this.tCache[key],
+      gifts: this.giftCache[gkey],
+      paypalBase: base,
+      navItems: this.navCache[lang],
+      showCountdown: this.props.showCountdown ?? true,
+      tickA: this.tickA,
+      tickB: this.tickB,
+      intro: this.intro,
+      toggle: this.toggle
+    };
+  }
+}
+</script>
+</body>
+</html>
